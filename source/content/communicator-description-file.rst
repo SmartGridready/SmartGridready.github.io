@@ -38,7 +38,7 @@ current state of the communicator
 +--------------------------------+--------------------------------------+
 | Element                        | Description                          |
 +================================+======================================+
-| state                          | One of Draft, Review, Released,      |
+| state                          | One of Draft, Review, Published,     |
 |                                | Revoked                              |
 +--------------------------------+--------------------------------------+
 | remarks                        | Optional, arbitrary text. Can be     |

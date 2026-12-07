@@ -130,7 +130,7 @@ description):
 
     * - **HeatPumpControl**
       - Used with :term:`Products` that allow controlling heat pumps and reading information from heat pumps.
-      - :ref:`heating-circuit`
+      - :ref:`heatpump-control`
 
     * - **Inverter**
       - Used with :term:`Products` that allow controlling and reading status from :term:`PV-Inverter` devices
@@ -235,7 +235,7 @@ Therefore a :term:`Functional Profile` is uniquely defined by:
       - This :term:`Functional Profile` type enables a controller to set a current limitation for a charging station
         (Electric Vehicle Supply Equipment, :term:`EVSE`).
       - :ref:`evse`
-    * - ESVEState
+    * - EVSEState
       - :term:`Functional Profile` for reading the status of the connector of an electric vehicle charging station
         (:term:`EVSE`).
       - :ref:`evse`
@@ -278,7 +278,7 @@ Therefore a :term:`Functional Profile` is uniquely defined by:
 
         It supports single phase, multi phase and overall measurement.
       - :ref:`metering`
-    * - Recative Power AC
+    * - ReactivePowerAC
       - :term:`Functional Profile Type` to measure the reactive power. Supports single phase and multiphase reactive
         power measurement.
       - :ref:`metering`
@@ -847,7 +847,7 @@ The release notes section contains meta data that describe history and current s
     * - Element
       - Description
     * - Status
-      - One of 'Draft', 'Review', 'Released', 'Revoked'
+      - One of 'Draft', 'Review', 'Published', 'Revoked'
     * - Remarks
       - Optional, text with remarks e.g. can be useful during the draft phase for todo's etc.
     * - Change Log

@@ -70,8 +70,8 @@ Example:
   </deviceName>
 
 
-<manufacturer>
-""""""""""""""
+<manufacturerName>
+""""""""""""""""""
 
 The name of the manufacturer
 
@@ -79,9 +79,9 @@ Example:
 
 .. code-block:: xml
 
-  <manufacturer>
+  <manufacturerName>
     CLEMAP
-  </manufacturer>
+  </manufacturerName>
 
 <releaseNotes>
 """"""""""""""
@@ -229,7 +229,7 @@ For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follow
             <modbusInterfaceDescription>
                 ...
             </modbusInterfaceDescription>
-            <modbusAtttributes>
+            <modbusAttributes>
                 ...
             </modbusAttributes>
             <functionalProfileList>
@@ -283,9 +283,9 @@ For **Messaging** interfaces, the basic ``<interfaceList>`` is structured as fol
         </messagingInterface>
     </interfaceList>
 
-* ``<restApiInterfaceDescription>`` describes the details needed to setup the communication with
-  the Messaging service such as an MQTT message broker. See `<messagingInterfaceDescription>`_.
-* ``<functionalProfileList>``. Contains a list of supported functional profiles supported by the REST-API interface.
+* ``<messagingInterfaceDescription>`` describes the details needed to setup the communication with
+  the Messaging service such as an MQTT message broker. See :ref:`<messagingInterfaceDescription>`.
+* ``<functionalProfileList>``. Contains a list of supported functional profiles supported by the messaging interface.
   See :ref:`<functionalProfileList>`
 
 
@@ -314,7 +314,7 @@ Modbus RTU):
 
 .. code-block:: xml
 
-    <modbusInterfaceDescripion>
+    <modbusInterfaceDescription>
         <modbusInterfaceSelection>RTU</modbusInterfaceSelection>
         <modbusRtu>
               <slaveAddr>{{slave_id}}</slaveAddr>
@@ -327,6 +327,7 @@ Modbus RTU):
                 <baudRatesSupported>1200</baudRatesSupported>
                 <baudRatesSupported>2400</baudRatesSupported>
                 <baudRatesSupported>4800</baudRatesSupported>
+                <baudRatesSupported>5600</baudRatesSupported>
                 <baudRatesSupported>9600</baudRatesSupported>
                 <baudRatesSupported>19200</baudRatesSupported>
                 <baudRatesSupported>38400</baudRatesSupported>
@@ -341,7 +342,7 @@ Modbus RTU):
         </modbusRtu>
     </modbusInterfaceDescription>
 
-*   ``<modbusInterfaceSelection``: one of:
+*   ``<modbusInterfaceSelection>``: one of:
 
     * RTU
     * RTU-ASCII
@@ -682,7 +683,7 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 
 .. code-block:: xml
 
-    <messageingInterface>
+    <messagingInterface>
       <messagingInterfaceDescription>
         <platform>MQTT5</platform>
         <messageBrokerList>
@@ -1158,7 +1159,7 @@ Example:
 The ``<messagingDataPointConfiguration>`` element describes the messages needed to send commands to, or receive data from
 a messaging device.
 
-Example ``<restApiDataPointConfiguration>``:
+Example ``<messagingDataPointConfiguration>``:
 
 .. code-block:: xml
 
@@ -1170,14 +1171,16 @@ Example ``<restApiDataPointConfiguration>``:
                 <topic>command</topic>
                 <template>status_read</template>
 
-                ... optional data mapping from generic to device : one of <responseQuery> or <valueMapping> ...
+                ... optional data mapping from generic to device : one of <templateQuery> or <valueMapping> ...
+
+                ... optional data mapping from device to generic : one of <responseQuery> or <valueMapping> ...
 
             </readCmdMessage>
             <writeCmdMessage>
                 <topic>command</topic>
                 <template>status_update</template>
 
-                ... optional data mapping from generic to device: one of <responseQuery> or <valueMapping> ...
+                ... optional data mapping from generic to device: one of <templateQuery> or <valueMapping> ...
 
             </writeCmdMessage>
             <inMessage>
@@ -1237,13 +1240,13 @@ Example ``<restApiDataPointConfiguration>``:
     .. code-block:: xml
 
         <readCmdMessage>
-            <topic>command</command>
-            <template>{ "operation": "read", "sensorNumber" : [[value]] }
+            <topic>command</topic>
+            <template>{ "operation": "read", "sensorNumber" : [[value]] }</template>
             <templateQuery>
                 <queryType>JMESPathExpression</queryType>
                 <query>sensorId</query>
-            <templateQuery>
-        <readCmdMessage>
+            </templateQuery>
+        </readCmdMessage>
 
 
 .. admonition:: Data mapping with ``<writeCmdMessage>`` using ``<valueMapping>``
@@ -1256,20 +1259,20 @@ Example ``<restApiDataPointConfiguration>``:
 
     .. code-block:: xml
 
-        <readCmdMessage>
-            <topic>command</command>
-            <template>{ "digitalOut": "[[value]]" }
+        <writeCmdMessage>
+            <topic>command</topic>
+            <template>{ "digitalOut": "[[value]]" }</template>
             <valueMapping>
                 <mapping>
-                    <genericValue>true<genericValue>
-                    <deviceValue>on<deviceValue>
+                    <genericValue>true</genericValue>
+                    <deviceValue>on</deviceValue>
                 </mapping>
                 <mapping>
-                    <genericValue>false<genericValue>
-                    <deviceValue>off<deviceValue>
+                    <genericValue>false</genericValue>
+                    <deviceValue>off</deviceValue>
                 </mapping>
-            <templateQuery>
-        <readCmdMessage>
+            </valueMapping>
+        </writeCmdMessage>
 
 
 

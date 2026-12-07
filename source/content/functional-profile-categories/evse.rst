@@ -146,8 +146,7 @@ ocppState.
 
 Knowing the status of the charging station allows an external controller
 to influence the charging of the car, for example, through the
-EMS_Current_Limit functional profile. reserved for a particular EV
-driver and is not available to other users.
+EMS_Current_Limit functional profile.
 
 .. _evse_load_reduction:
 

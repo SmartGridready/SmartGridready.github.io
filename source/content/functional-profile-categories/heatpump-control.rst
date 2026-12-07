@@ -222,7 +222,7 @@ The CTA scheme corresponds to the general scheme above, but provides two
 **HeatCoolCtrl** profiles to control different heating groups
 (“Mischgruppen”) with separate mixing valves. With each **HeatCoolCtrl**
 profile, the supply temperature of one group may be influenced. Both the
-**BufferStorageCtrl** an **HotWaterCtrl** provide a way to increase
+**BufferStorageCtrl** an **DomHotWaterCtrl** provide a way to increase
 temperature in order to optimize self-consumption.
 
 In addition, CTA provides a **PowerCtrl** profile with which the compressor
