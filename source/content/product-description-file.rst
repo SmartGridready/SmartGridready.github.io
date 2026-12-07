@@ -570,12 +570,6 @@ properties of the Modbus interface. It can be defined on interface level (within
 on :term:`Functional Profile` level (within ``<functionalProfileListElement>``) and on :term:`Data Point` level
 (within ``<dataPointListElement>``), e.g. to define a ``<scalingFactor>`` for a single :term:`Data Point`.
 
-.. note::
-
-   ``<modbusAttributes>`` are not supported by the current libraries `SGrJava <https://github.com/SmartGridready/SGrJava>`_
-   and `SGrPython <https://github.com/SmartGridready/SGrPython>`_
-
-
 The  ``modbusAttributes`` element is as follows (all elements are optional):
 
 .. code-block:: xml
@@ -2176,12 +2170,6 @@ Available parameters are:
 * level (aliases: levelOfOperation)
 
 
-
-
-Product EI-XML Documentation on GitHub
---------------------------------------
-
-`Product External Interface XML <https://github.com/SmartGridready/SGrSpecifications/blob/master/doc/product.md>`_
 
 
 .. toctree::

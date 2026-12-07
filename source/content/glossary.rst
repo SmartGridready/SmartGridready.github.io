@@ -15,6 +15,11 @@ Glossary
         leverages a generic API to seamlessly communicate with :term:`Product` devices. A common example for a
         Communicator is an energy manager device.
 
+    Communicator Label
+        The SmartGridready label for the :term:`Communicator` side of the SmartGridready interface, i.e. the
+        communication "downwards" towards :term:`Products`. It is relevant for energy managers (devices or apps).
+        See :ref:`sgr-declaration`.
+
     Communication Handler
         The Communication Handler is a software component that reads XML-based interface descriptions, which define conversion
         rules between the generic API used by the :term:`Communicator` and :term:`Product`-specific APIs.
@@ -27,6 +32,12 @@ Glossary
 
     Data Points
         Plural form of :term:`Data Point`
+
+    Declaration
+        The publication of the interface properties of a :term:`Product` or :term:`Communicator` by its manufacturer,
+        based on standardized :term:`Functional Profiles`. A declaration makes the properties of products comparable.
+        It is usually valid for one version of the :term:`Product` or :term:`Communicator`. If a software update
+        changes the properties, the new version must be declared again. See :ref:`sgr-declaration`.
 
     Device Driver Adapter
         Device Driver Adpaters within SmartGridready adapt the API given by the :term:`Communication Handler` libraries to
@@ -44,6 +55,11 @@ Glossary
         The EID defines the conversion rules needed to adapt a specific :term:`Product` to the SmartGridready
         generic API. It contains a list of :term:`Functional Profile`'s that the :term:`Product` supports, together
         with the conversion rules to adapt the :term:`Product` to the generic API interface.
+
+    External Interface
+        The machine-readable description of the interface of a :term:`Product`. It consists of the device information
+        and the :term:`Functional Profiles` of the :term:`Product`, where each :term:`Data Point` is complemented with the
+        device specific transport information. See :term:`EID`.
 
     External Interface Definition
         See :term:`EID`
@@ -83,6 +99,11 @@ Glossary
 
     Functional Profile Categories
         Plural form of :term:`Functional Profile Category`
+
+    Generic Interface
+        The interface towards the programmer of a :term:`Communicator`. It consists of the standardized
+        :term:`Functional Profiles` and their :term:`Data Points`, which are accessed independently of the
+        :term:`Product`-specific interface, e.g. ``getVal(functionalProfileName, dataPointName)``.
 
     Grid Interface
         The Grid Interface is the interface between the Energy Management System (:term:`EMS`) and the distribution grid operator (:term:`DSO`) or feed-in and load management, and for tariff information
@@ -126,8 +147,23 @@ Glossary
     Product Description Files
         Plural of :term:`Product Description File`
 
+    Product Label
+        The SmartGridready label for the :term:`Product` side of the SmartGridready interface, i.e. the communication
+        "upwards" towards a :term:`Communicator`. It is relevant for devices like heat pumps, :term:`PV-Inverter` or
+        :term:`EVSE`. An energy manager can also be declared as a :term:`Product`. The device and communication
+        properties are described in an :term:`EID`. See :ref:`sgr-declaration`.
+
     Products
         Plural form of :term:`Product`
+
+    SG Ready
+        A label of the German heat pump association (Bundesverband Wärmepumpe e.V., bwp) for heat pumps that can be
+        switched between defined operating states by external control signals. Not to be confused with :term:`SGr`. SmartGridready
+        supports the SG Ready operating states with dedicated :term:`Functional Profiles`
+        (see :ref:`heatpump-control`).
+
+    SGr
+        Abbreviation of SmartGridready. Not to be confused with the heat pump label :term:`SG Ready`.
 
     SGCP
         Smart Grid Connection Point. A exposing an :term:`SGCP` allows load management by a power grid operator.
@@ -140,6 +176,11 @@ Glossary
 
     TNO
         A transmission net operator. Synonym of :term:`TSO`
+
+    Transport Service
+        The method used to transport data between a :term:`Communicator` and a :term:`Product`, for example Modbus RTU,
+        Modbus TCP, REST API or MQTT. Each transport service needs its own mechanisms and settings. In the :term:`EID`,
+        the transport service corresponds to the interface type, see :ref:`<interfaceList>`.
 
     TSO
         A Transmission System Operator is an entity responsible for the transport of electricity over

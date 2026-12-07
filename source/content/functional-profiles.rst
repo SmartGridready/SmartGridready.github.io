@@ -24,7 +24,16 @@ This list of :term:`Functional Profile` definitions is subject to change and wil
 :term:`Functional Profiles` will be added.
 
 As a :term:`Product` supplier you need check which :term:`Functional Profiles` suit your :term:`Product`'s functionalities
-and add the matching :term:`Functional Profiles` to the :term:`External Interface Definition` file.
+and add the matching :term:`Functional Profiles` to the :term:`External Interface Definition` file:
+
+1. Fill in the general information of the :term:`Product`, such as device name, manufacturer name, device category
+   and hardware and software versions (see :ref:`product-description-eid`).
+2. Select the communication interface of the :term:`Product` (Modbus, REST API, Messaging, Contacts).
+3. Select the :term:`Functional Profiles` from the library that the :term:`Product` implements.
+4. Copy each selected :term:`Functional Profile` into the :term:`EID` and give it an instance name
+   (``<functionalProfileName>``). With different instance names, the same :term:`Functional Profile` can be
+   implemented more than once.
+5. Add the interface specific configuration and a description to each :term:`Data Point`.
 
 :term:`Functional Profile` Structure
 ------------------------------------
@@ -261,10 +270,6 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
     * - ActiveEnergyAC
       - Provides AC energy metering :term:`Data Points` for single phase, multi phase and total energy consumption.
       - :ref:`metering`
-    * - ActiveEnergyBalanceAC
-      - Provides energy balance metering :term:`Data Points` providing data for imported, exported and net energy towards
-        the power grid.
-      - :ref:`metering`
     * - ActivePowerAC
       - Provides AC power measurement for single phase, multi phase and total power consumption.
       - :ref:`metering`
@@ -276,6 +281,10 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
       - Provides :term:`Data Points` for AC apparent power measurement. Supports single phase, multi phase and total
         apparent power measurements.
       - :ref:`metering`
+    * - BiDirFlexMgmt
+      - :term:`Functional Profile Type` used by a power grid operator or balancing energy manager to control the
+        flexible energy consumption of a :term:`Product`, for example an :term:`EMS`.
+      - :ref:`sgcp`
     * - BufferStorageCtrl
       - This :term:`Functional Profile` type extends the **HeatPumpBase** :term:`Functional Profile` type. It provides
         :term:`Data Points` to read temperature from and control heat pump buffer storage devices.
@@ -291,10 +300,17 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
       - Empty functional profile without data points that can be used for vendor specific information and data points.
         It allows the handling of data points, which are valid for the whole device.
       - :ref:`device-information`
+    * - DigitalInput
+      - Reads the logical state of a digital input.
+      - :ref:`sensor`
     * - DomHotWaterCtrl
       - This :term:`Functional Profile` type extends the **HeatPumpBase** :term:`Functional Profile`. It provides
         :term:`Data Points` that are available for controlling a domestic hot water circuit.
       - :ref:`heatpump-control`
+    * - DynamicTariff
+      - Provides dynamic electricity tariffs that can change every 15 minutes, retrieved from the REST API of a tariff
+        supplier. Based on the VSE industry document on dynamic grid usage tariffs (see :ref:`openapi-specifications`).
+      - :ref:`sgcp`
     * - EMS_Current_Limit
       - This :term:`Functional Profile` type enables a controller to set a current limitation for a charging station
         (Electric Vehicle Supply Equipment, :term:`EVSE`).
@@ -307,9 +323,13 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
       - :term:`Functional Profile` that supports :term:`Data Points` to read operating data such as energy consumption
         from a :term:`Product`.
       - :ref:`heatpump-control`, :ref:`battery`, :ref:`battery-system`
+    * - FeedInCurtailment
+      - :term:`Functional Profile Type` used by a flexibility manager to dynamically limit the PV feed-in at the grid
+        connection point, via an :term:`EMS` or directly via the inverter.
+      - :ref:`sgcp`
     * - FlexMgmt
-      - :term:`Functional Profile` for Energy Management Systems (term:`EMS`)that expose an interface towards the
-        power grid operator (:term:DSO) to control or specify limits on power consumption from the power grid
+      - :term:`Functional Profile` for Energy Management Systems (:term:`EMS`) that expose an interface towards the
+        power grid operator (:term:`DSO`) to control or specify limits on power consumption from the power grid
         and limits for energy feed-in to the power grid.
       - :ref:`SGCP`
     * - Frequency
@@ -342,10 +362,22 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
 
         It supports single phase, multi phase and overall measurement.
       - :ref:`metering`
+    * - PowerQuadrant
+      - Indicates the power quadrant, i.e. the load distribution between active and reactive power and between
+        import and export: 1 = active import, reactive import; 2 = active export, reactive import;
+        3 = active export, reactive export; 4 = active import, reactive export.
+      - :ref:`metering`
+    * - ReactiveEnergyAC
+      - Provides :term:`Data Points` for AC reactive energy metering. The generic attribute ``MeteringDirection``
+        defines the metering direction.
+      - :ref:`metering`
     * - ReactivePowerAC
       - :term:`Functional Profile Type` to measure the reactive power. Supports single phase and multiphase reactive
         power measurement.
       - :ref:`metering`
+    * - Relais
+      - Reads and writes the state of a relay contact.
+      - :ref:`actuator`
     * - SG-ReadyStates
       - :term:`Functional Profile Type` for heat pumps that support four operation modes. The operating states are
         defined from SG ready - Bundesverband Wärmepumpe e.V. (bwp):
@@ -365,18 +397,17 @@ identically in the :term:`Product` to match the published :term:`Functional Prof
         * HP_NORMAL: Heat pump in normal operation mode (operation mode 2 from SG Ready bwp).
 
       - :ref:`heatpump-control`
-    * - Supplier
-      - :term:`Functional Profile Type` for connection points that provide information from the distribution system
-        operator :term:`DSO`.
-      - :ref:`dynamic-tariff`
     * - UniDirFlexFeedInMgmt
       - :term:`Functional Profile Type` for Energy Management Systems (:term:`EMS`) that expose an interface towards the
-        power grid operator (:term:DSO) to control or specify limits on energy feed-in to the power grid.
+        power grid operator (:term:`DSO`) to control or specify limits on energy feed-in to the power grid.
       - :ref:`sgcp`
     * - UniDirFlexLoadMgmt
       - :term:`Functional Profile Type` for Energy Management Sytems (:term:`EMS`) that expose an interface towards the
-        power grid operator (:term:DSO) to control or specify limits on energy consumption from the power grid.
+        power grid operator (:term:`DSO`) to control or specify limits on energy consumption from the power grid.
       - :ref:`sgcp`
+    * - VoltageAC
+      - Provides :term:`Data Points` for AC voltage measurement. Supports single phase and three phase measurement.
+      - :ref:`metering`
 
 
 
@@ -402,6 +433,9 @@ Level Of Operation defines a complexity level of the :term:`Product` device cont
         * When 'm' stands alone, the :term:`Functional Profile` requires only read operations to be supported.
         * When 'm' is combined with a number (e.g. 1m, 2m, 4m), the :term:`Functional Profile` requires both read and
           write operations to be supported for the value type corresponding to the level.
+
+        Examples: a meter that only provides measurements has level 'm'. A charging station that allows setting a
+        current limit and reading it back has level '4m'.
 
     * - 1
       - On-Off
@@ -684,12 +718,15 @@ The :term:`Data Points` are defined by the following attributes:
     * - Data Direction
       - * R : :term:`Data Point` can be read
         * W : :term:`Data Point` can be written
-        * P : :term:`Data Point` is persisted
+        * RW : :term:`Data Point` can be read and written
+
+        A :term:`Product` can use additional data directions, see :ref:`<dataPointListElement>`.
     * - Presence Level
       - Data Point availability within an :term:`Product` that implements the :term:`Functional Profile`:
-        * Mandatory
-        * Recommended
-        * Optional
+
+        * M : mandatory, the :term:`Data Point` must be present
+        * R : recommended, the :term:`Data Point` should be present
+        * O : optional, the :term:`Data Point` can be omitted
     * - Data Type
       - Data type of the :term:`Data Point` value. (e.g. float32, int, string...)
     * - Alternative Names
