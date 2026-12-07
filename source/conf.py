@@ -6,8 +6,8 @@ project = 'SmartGridready Documentation'
 copyright = '2026, SmartGridready'
 author = 'Hans Furrer, Kevin Arm, Matthias Krebs'
 
-release = '0.3'
-version = '0.3.0'
+release = '0.4'
+version = '0.4.0'
 
 # -- General configuration
 

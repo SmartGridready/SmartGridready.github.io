@@ -149,6 +149,63 @@ description):
       - Used with :term:`Products` that allow reading data from sensor devices, for example a humidity sensor.
       - :ref:`sensor`
 
+The table above describes the categories that are currently used. The complete list of
+:term:`Functional Profile Categories` defined by the schema is:
+
+.. hlist::
+    :columns: 3
+
+    * Actuator
+    * Battery
+    * BatterySystem
+    * CEM
+    * ChargingOutlet
+    * Compressor
+    * Controller
+    * DeviceInformation
+    * DHWCircuit
+    * DHWStorage
+    * Dishwasher
+    * Dryer
+    * DynamicTariff
+    * ElectricalImmersionHeater
+    * ElectricityGenerationSystem
+    * ElectricityStorageSystem
+    * EnvCondition
+    * EV
+    * EVSE
+    * Fan
+    * FlexBuildingCampus
+    * GasHeatingAppliance
+    * HeatingBufferStorage
+    * HeatingCircuit
+    * HeatingObject
+    * HeatingZone
+    * HeatPumpControl
+    * HeatSinkCircuit
+    * HeatSourceCircuit
+    * HeatSourceUnit
+    * Household
+    * HVACController
+    * HVACRoom
+    * InstantDHWHeater
+    * Inverter
+    * Metering
+    * OilHeatingAppliance
+    * Pump
+    * PVSystem
+    * RefrigerantCircuit
+    * Sensor
+    * SGCP
+    * SmartEnergyAppliance
+    * SolarDHWStorage
+    * SolarThermalCircuit
+    * SubMeterElectricity
+    * TemperatureSensor
+    * Washer
+
+``R49`` and ``R50`` are reserved for future use.
+
 .. toctree::
     :maxdepth: 1
     :hidden:
@@ -186,6 +243,13 @@ Therefore a :term:`Functional Profile` is uniquely defined by:
 * Functional Profile Type: see: :ref:`functional_profile_type`
 * Level Of Operation: see :ref:`level_of_operation`
 * Version Number: see :ref:`version_number`
+
+.. _functional_profile_matching:
+
+A :term:`Product` that implements a :term:`Functional Profile` includes a copy of the published
+:term:`Functional Profile` in its :term:`EID`. Category, type, level of operation and version number must be used
+identically in the :term:`Product` to match the published :term:`Functional Profile`
+(see :ref:`<functionalProfile>`).
 
 .. list-table:: :term:`Functional Profile Type`
     :header-rows: 1
@@ -641,6 +705,8 @@ If no :term:`Data Point` is mandatory in the functional profile, then at least o
 one of the recommended :term:`Data Points` must be presentin the product implementing this :term:`Functional Profile`.
 
 
+.. _sub_data_points:
+
 Sub Data Points
 ---------------
 
@@ -651,6 +717,9 @@ name "MainDatapoint" and is connected with a sub :term:`Data Point` "SubDatapoin
 with a dot.
 
 An example for a sub :term:`Data Point` is "Voltage.Precision" as the precision of the :term:`Data Point` "Voltage".
+
+In a :term:`Product`, sub :term:`Data Points` are handled in the same way as any other :term:`Data Point`. However,
+a sub :term:`Data Point` may only be used if its main :term:`Data Point` is used as well.
 
 
 SmartGridready :term:`Functional Profile` Library

@@ -83,6 +83,18 @@ Example:
     CLEMAP
   </manufacturerName>
 
+<specificationOwnerIdentification>
+""""""""""""""""""""""""""""""""""
+
+Identifies the owner of the declaration. This is normally the manufacturer, but can differ for 3rd party
+declarations. The number is assigned by the SmartGridready declaration office.
+
+Example:
+
+.. code-block:: xml
+
+  <specificationOwnerIdentification>0</specificationOwnerIdentification>
+
 <releaseNotes>
 """"""""""""""
 
@@ -102,18 +114,37 @@ Example:
     </changeLog>
   </releaseNotes>
 
+.. _<deviceInformation>:
+
 <deviceInformation>
 """""""""""""""""""
 
 Common device information, together with a legible description.
 
-Explanations of specific child elements:
+Explanations of the child elements (all elements are optional, except ``<deviceCategory>`` and ``<isLocalControl>``):
 
+* **<alternativeNames>**: names of the :term:`Product` used in other standards, see :ref:`alternative_names`.
 * **<legibleDescription>**: The CDATA[[]] container allows formatting text with HTML syntax. This is used for the
-  :term:`Product` description text in the `SGr library <https://library.smartgridready.ch/>`_.
-* **<deviceCategory>**: The device category consists of an enumerated list of device categories inherited from the
-  EEBUS specification.
-* **<levelOfOperation>** see :ref:`level_of_operation`
+  :term:`Product` description text in the `SGr library <https://library.smartgridready.ch/>`_. Can occur once per
+  language.
+* **<deviceCategory>**: The type of the :term:`Product`, see :ref:`device_category`.
+* **<isLocalControl>**: ``true`` if the services are provided within the local area (e.g. local network), ``false``
+  if the service is based on a cloud.
+* **<softwareRevision>**: software version of the :term:`Product` this :term:`EID` applies to.
+* **<hardwareRevision>**: hardware version of the :term:`Product` this :term:`EID` applies to.
+* **<brandName>**: brand name of the :term:`Product`.
+* **<powerSource>**: power supply type. One of ``unknown``, ``mains1Phase``, ``mains3Phase``,
+  ``mains1Phase, mains3Phase``, ``battery``, ``dc``.
+* **<nominalPower>**: nominal power of the device (installation).
+* **<manufacturerSpecificationIdentification>**: the manufacturer's specification identifier.
+* **<manufacturerLabel>**: the manufacturer's label of the device.
+* **<generalRemarks>**: remarks and disclaimer statements of the :term:`EID` author.
+* **<levelOfOperation>** see :ref:`level_of_operation`. The level of operation of the :term:`Product` is defined by the
+  highest level of its :term:`Functional Profiles`.
+* **<versionNumber>**: version of the :term:`EID`. The first two parts (``primaryVersionNumber`` and
+  ``secondaryVersionNumber``) must match the version in the file name (see :ref:`eid_file_naming`).
+* **<testState>**: test state of the :term:`EID`. One of ``None``, ``Tested``, ``Confirmed``, ``Verified``.
+* **<programmerHints>**: additional device-specific implementation hints. Can occur once per language.
 
 Example:
 
@@ -142,6 +173,101 @@ Example:
     </versionNumber>
     <testState>Verified</testState>
   </deviceInformation>
+
+
+.. _device_category:
+
+Device Category
+"""""""""""""""
+
+The ``<deviceCategory>`` defines the type of the :term:`Product`. The list of device categories is inherited from the
+EEBUS specification. Possible values are:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 40 60
+
+    * - Device Category
+      - Remarks
+    * - Battery, BatterySystem
+      -
+    * - ChargingStation
+      - EEBUS: ChargingOutlet
+    * - Compressor
+      -
+    * - DeviceInformation
+      -
+    * - DHWCircuit, DHWStorage, InstantDHWHeater, SolarDHWStorage
+      - Domestic hot water
+    * - Dishwasher, Dryer, Washer
+      -
+    * - ElectricalImmersionHeater
+      -
+    * - ElectricityGenerationSystem, ElectricityStorageSystem
+      -
+    * - EV, EVSE
+      -
+    * - Fan, Pump
+      -
+    * - GasHeatingAppliance, OilHeatingAppliance
+      -
+    * - Generic
+      -
+    * - HeatingBufferStorage, HeatingCircuit, HeatingObject, HeatingZone
+      -
+    * - HeatPumpAppliance
+      -
+    * - HeatSinkCircuit, HeatSourceCircuit, HeatSourceUnit, RefrigerantCircuit, SolarThermalCircuit
+      -
+    * - Household
+      -
+    * - HVACController, HVACRoom
+      -
+    * - Inverter, PVSystem
+      -
+    * - SGCP
+      - EEBUS: GridConnectionPointOfPremises
+    * - SmartEnergyAppliance
+      -
+    * - SubMeterElectricity, TemperatureSensor
+      -
+    * - Actuator, CEM, Controller, DynamicTariff, EnvCondition, FlexBuildingCampus, Metering, Sensor
+      - Since specification 0.2.3
+
+
+.. _alternative_names:
+
+Alternative Names
+"""""""""""""""""
+
+The optional ``<alternativeNames>`` element can be used on :term:`Product`, :term:`Functional Profile` and
+:term:`Data Point` level. It contains the names used in other standards like EEBUS, IEC 61850, SAREF4ENER, etc.
+All child elements are optional:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    * - Element
+      - Description
+    * - ``<sLV1Name>``
+      - Currently not used. Reserved for legacy compatibility in case elements are renamed in future versions.
+    * - ``<workName>``
+      - Work name for temporary use.
+    * - ``<manufName>``
+      - Name used internally by the manufacturer.
+    * - ``<iec61850Name>``
+      - IEC 61850 terminology.
+    * - ``<sarefName>``
+      - SAREF for ENER terminology (https://saref.etsi.org).
+    * - ``<eebusName>``
+      - EEBUS terminology.
+    * - ``<sunSpecName>``
+      - SunSpec terminology (https://sunspec.org).
+    * - ``<hpBwpName>``
+      - bwp (German Heat Pump Association) terminology for HVAC.
+    * - ``<en17609Name>``
+      - EN 17609 terminology.
 
 
 
@@ -176,6 +302,15 @@ with the actual configuration value during installation or instantiation.
 
 This convention enables the use of the same :term:`EID` for multiple device instances by parameterizing instance-specific
 values.
+
+Each ``<configurationListElement>`` contains:
+
+* ``<name>`` : the key of the configuration value, used in the placeholder ``{{name}}``.
+* ``<dataType>`` : the data type of the configuration value.
+* ``<defaultValue>`` : optional default value of the configuration value.
+* ``<configurationDescription>`` : optional description of the configuration value, once per language (up to 4).
+  It contains the description text in ``<textElement>``, the ``<language>`` and a short ``<label>`` to be displayed
+  when configuring the device.
 
 Example:
 
@@ -290,6 +425,10 @@ For **Messaging** interfaces, the basic ``<interfaceList>`` is structured as fol
 
 
 .. note::
+
+    Although the schema allows more than one interface within the ``<interfaceList>``, it is strongly recommended to
+    create a separate :term:`EID` for each communication interface a :term:`Product` supports
+    (see :ref:`eid_file_naming` for the optional interface suffix in the file name).
 
     The current :term:`Communication Handler` libraries `SGrJava <https://github.com/SmartGridready/SGrJava>`_ and `SGrPython <https://github.com/SmartGridready/SGrPython>`_ do support only
     one interface listed within the ``<interfaceList>``.
@@ -486,24 +625,61 @@ The ``<restApiInterfaceDescription>`` element is structured as follows:
 * ``<restApiUri>``: the base URI use to connect to the web service. This value must be common for all :term:"Data Points"
   listed within the element :ref:`<functionalProfileList>`. Specific endpoint addresses can be configured as path relative
   to the URI given in ``restApiUri``
-* ``restApiAuthenticationMethod`` the authentication method used to connect to the server. One of
-
-   * NoSecurityScheme : no security is applied
-   * BearerSecurityScheme : a bearer token is needed to authenticate. See :ref:`<restApiBearer>`.
-   * ApiKeySecurityScheme : an API key is used to access the webservice: Add the API key to the http header for each
-     datapoint definition.
-   * BasicSecurityScheme : use username and password. See :ref:`<restApiBasic>`
-   * DigestSecurityScheme : use a digest securty scheme: RFU.
-   * PskSecurityScheme : use a PSK security scheme: RFU.
-   * OAuth2SecurityScheme : use OAuth2 : RFU.
-   * HawkSecurityScheme : use Hawk security scheme : RFU.
-   * AwsSignatureSecurityScheme : use AWS security scheme. Add the API key to the http header for each datapoint definition.
-     See the 'Note'in :ref:`<restApiServiceCall>` on how to add an authentication header to the web service call.
-
+* ``restApiAuthenticationMethod`` the authentication method used to connect to the server. See
+  :ref:`rest_api_authentication_methods`.
 * ``<restApiBearer>``: container for the web service call to authenticate and get the bearer token. The received bearer token
   is then added to the http header for each subsequent WEB service call to read :term:`Data Points`.
   See :ref:`<restApiServiceCall>` for details.
 * ``<restApiServiceCall>``: defines the web service call to get the bearer token. See :ref:`<restApiServiceCall>`.
+* ``<restApiBasic>``: username and password for basic authentication. See :ref:`<restApiBasic>`.
+
+
+.. _rest_api_authentication_methods:
+
+REST API Authentication Methods
+"""""""""""""""""""""""""""""""
+
+The ``<restApiAuthenticationMethod>`` element defines the authentication method used for the web service calls.
+One of:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 30 70
+
+    * - Authentication method
+      - Description
+    * - NoSecurityScheme
+      - No authentication needed.
+    * - BearerSecurityScheme
+      - Authentication with a bearer token in the HTTP header ``Authorization: Bearer <token>``. The token is
+        requested with the service call defined in ``<restApiBearer>``, see :ref:`<restApiBearer>`.
+    * - ApiKeySecurityScheme
+      - Authentication with an API key, as often used by cloud services. Add the API key to the HTTP header of each
+        data point service call, see the note in :ref:`<restApiServiceCall>`.
+    * - BasicSecurityScheme
+      - Authentication with username and password in the HTTP header
+        ``Authorization: Basic base64(username:password)``, see :ref:`<restApiBasic>`.
+    * - DigestSecurityScheme
+      - Uses a hash instead of plain text to exchange credentials such as passwords. Reserved for future use.
+    * - PskSecurityScheme
+      - Uses pre-shared keys (PSK) to secure the communication between the two partners, as used by some IoT
+        devices. Reserved for future use.
+    * - OAuth2SecurityScheme
+      - Authorization framework that allows third-party applications to get limited access to a user's resources
+        without exposing the user's credentials. Reserved for future use.
+    * - HawkSecurityScheme
+      - Uses a security token/signature within the HTTP header, e.g.
+        ``Authorization: Hawk id="dh37fgj492je", ts="1353832234", nonce="j4h3g2", mac="bhCQXTVyfj5cmA9uKkPFx1zeOXM="``.
+        Reserved for future use.
+    * - AwsSignatureSecurityScheme
+      - AWS Signature for authenticating requests to AWS services. Add the authentication header to each data point
+        service call, see the note in :ref:`<restApiServiceCall>`.
+
+.. note::
+
+    The authentication of the other interfaces is defined differently: Messaging interfaces use the
+    ``<messageBrokerAuthentication>`` element (see :ref:`<messagingInterfaceDescription>`). Modbus interfaces
+    have no authentication.
 
 
 .. _<restApiBearer>:
@@ -719,8 +895,8 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 * ``<tls>`` : if `true` SSL/TLS is used to secure the connection. Default is `false`.
 * ``<tlsVerifyCertificate>`` : If `true` the server certificate is verified on the client side. If `false` the
   server certificate is ignored.
-* ``<messageBrokerAuthentication>`` : container for the message broker authentication parameters it contains one
-  of :
+* ``<messageBrokerAuthentication>`` : optional container for the message broker authentication parameters. If it is
+  omitted, no authentication is used. It contains one of:
 
   * ``<basicAuthentication>`` : uses username and password for authentication.
   * ``<clientCertificateAuthentication>`` : uses a SSL/TLS client certificate for authentication. Not supported by the
@@ -911,7 +1087,7 @@ The ``<dataPointListElement>`` consists of two parts:
     * ``W`` : write
     * ``RW`` : read and write
     * ``RWP`` : read and write persistent
-    * ``C`` : constant value
+    * ``C`` : constant value, see :ref:`constant_data_points`
 
 * ``<dataType>`` : the data type of the :term:`Data Point` 's value. For a list of supported data types
   see :ref:`<dataType>`.
@@ -919,6 +1095,9 @@ The ``<dataPointListElement>`` consists of two parts:
 * ``<legibleDescription>`` : multi language text describing the :term:`Data Point`.
 
 Following additional elements are valid withing the ``<dataPoint>`` element:
+
+* ``<value>`` : the constant value of the :term:`Data Point`. Required if ``<dataDirection>`` is ``C``, see
+  :ref:`constant_data_points`.
 
 * ``<arrayLength>`` : if the :term:`Data Point` provides an array of values, this element defines its size:
 
@@ -938,7 +1117,34 @@ Following additional elements are valid withing the ``<dataPoint>`` element:
   from a :term:`DSO` need a ``periodFrom`` and a ``periodTo`` parameter to define time period of interest.
   See :ref:`dynamic_request_parameters` for further details.
 * ``<alternativeNames>`` : used to support different ontology used by different standards like EEBUS, IEC6850,
-  SAREF4ENER etc.
+  SAREF4ENER etc. See :ref:`alternative_names`.
+
+The :term:`Data Points` of a :term:`Functional Profile` within the :term:`EID` must match the :term:`Data Points` of the
+published :term:`Functional Profile` (see :ref:`matching rules <functional_profile_matching>`):
+
+* All mandatory :term:`Data Points` of the :term:`Functional Profile` must be present.
+* Sub :term:`Data Points` (see :ref:`sub_data_points`) are handled in the same way as any other :term:`Data Point`.
+  However, a sub :term:`Data Point` may only be used if its main :term:`Data Point` is used as well.
+
+.. _constant_data_points:
+
+Constant Data Points
+....................
+
+A :term:`Product` can implement a :term:`Data Point` of a :term:`Functional Profile` with a constant value if the value
+is fixed in the :term:`Product`. Such a :term:`Data Point` uses the data direction ``C``, and its value must be defined
+in the ``<value>`` element. The example below implements a sub data point of the EVSE ``EMS_Current_Limit``
+:term:`Functional Profile` as a constant (see :ref:`evse`):
+
+.. code-block:: xml
+
+    <dataPoint>
+        <dataPointName>EMSCurrentLimit.SmoothTransition_Window</dataPointName>
+        <dataDirection>C</dataDirection>
+        <dataType><float32 /></dataType>
+        <value>0</value>
+        <unit>SECONDS</unit>
+    </dataPoint>
 
 
 .. _<modbusDataPointConfiguration>:
@@ -1572,6 +1778,39 @@ Example using the SGrJava commhandler libray:
 The SGrJava commhandler library will then replace `start_timestamp`/`end_timestamp` contained in ``requestParams``
 with the corresponding timestamp values.
 
+
+.. _eid_file_naming:
+
+File Naming Scheme
+------------------
+
+:term:`Product Description Files` (:term:`EID`) should have the following file naming convention:
+
+.. code-block:: none
+
+    SGr_[LevelOfOperation]_[ManufacturerId]_[DeclarationId]_[Manufacturer]_[ProductName]_V[PrimaryVersion].[SecondaryVersion].xml
+
+with:
+
+* ``LevelOfOperation``: the level of operation of the :term:`Product` (see :ref:`level_of_operation`) with 2 digits,
+  a leading ``0`` and without ``m``. For example ``04`` for level 4 or 4m, ``00`` for monitoring only (m).
+* ``ManufacturerId``: identifier of the manufacturer, maintained by the SmartGridready declaration office.
+  Use ``mmmm`` if not yet known.
+* ``DeclarationId``: identifier of the declaration, maintained by the SmartGridready declaration office.
+  Use ``dddd`` if not yet known.
+* ``Manufacturer``: short manufacturer name, if possible one word.
+* ``ProductName``: short product name, if possible one word.
+* ``PrimaryVersion`` / ``SecondaryVersion``: the first two parts of the ``<versionNumber>`` of the :term:`EID`
+  (see :ref:`<deviceInformation>`). They must be the same as in the file name.
+
+If there are several :term:`EID` files for the same :term:`Product` with different interfaces, the interface can
+optionally be added to the file name, e.g. ``RestAPI``, ``MQTT``, ``Modbus``, ``ModbusRTU``, ``ModbusTCP``:
+
+.. code-block:: none
+
+    SGr_[LevelOfOperation]_[ManufacturerId]_[DeclarationId]_[Manufacturer]_[ProductName]_[Interface]_V[PrimaryVersion].[SecondaryVersion].xml
+
+Example: ``SGr_00_mmmm_dddd_Shelly_Pro3EM_RestAPILocalBasicAuth_V1.0.xml``
 
 
 SmartGridready :term:`Product` Library
