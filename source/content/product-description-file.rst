@@ -349,11 +349,13 @@ The interface list element lists the communication interfaces supported by the :
 * **Modbus**
 
     * RTU, RTU-ASCII, modbus over serial interface RS232 and RS485.
-    * TCPIP, TCPIP-ASCII
+    * TCPIP, TCPIP-ASCII, RTU-TCPIP
     * UDPIP, UDPIP-ASCII
 
 * **REST-API** HTTP, HTTPS
 * **Messaging** MQTT
+* **Contact** electrical contacts, see :ref:`<contactInterface>`
+* **Generic** no transport service specified, see :ref:`<genericInterface>`
 
 For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follows:
 
@@ -370,6 +372,9 @@ For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follow
             <functionalProfileList>
                 ...
             </functionalProfileList>
+            <timeSyncBlockNotification>
+                ...
+            </timeSyncBlockNotification>
         </modbusInterface>
     </interfaceList>
 
@@ -377,6 +382,8 @@ For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follow
   See :ref:`<modbusInterfaceDescription>`.
 * ``<modbusAttributes>`` contains optional attributes that describe additional modbus properties that
   might be needed to operate. See :ref:`<modbusAttributes>`.
+* ``<timeSyncBlockNotification>`` optional, can occur multiple times. Defines a block of registers that is read at
+  once and cached. See :ref:`<timeSyncBlockNotification>`.
 * ``<functionalProfileList>``. Contains a list of functional profiles supported by the Modbus interface.
   See :ref:`<functionalProfileList>`
 
@@ -516,13 +523,33 @@ for Modbus TCP-IP):
 
     * TCPIP
     * TCPIP-ASCII
+    * RTU-TCPIP
     * UDPIP
     * UDPIP-ASCII
 
 * ``<modbusTcp>``: Container for the TCP-IP and UDP connection properties.
 * ``<port>{{ip_port}}</port>``: The TCP/UDP IP port,
-* ``<address>{{ip_address}}</address>``: The TCP/UDP IP address (v4, v6).
+* ``<address>{{ip_address}}</address>``: The TCP/UDP IP address (v4, v6) or host name.
 * ``<slaveId>``: The modbus slave-ID to be adressed.
+* ``<timeout>``: Optional timeout value.
+
+The following elements of ``<modbusInterfaceDescription>`` apply to all Modbus interface types:
+
+* ``<firstRegisterAddressIsOne>``: ``true`` if the register addresses of the device start at 1, ``false`` if they start
+  at 0.
+* ``<bitOrder>``: The bit order used to convert the data between the device and the generic interface. One of:
+
+    * BigEndian
+    * ChangeDWordOrder
+    * ChangeWordOrder
+    * ChangeByteOrder
+    * ChangeBitOrder
+
+* ``<masterFunctionsSupportedList>``: Optional list of the Modbus function codes that a master (client) may use with
+  the device, one ``<masterFunctionsSupported>`` element per function, e.g. ``ReadInputRegisters`` or
+  ``WriteSingleHoldingRegister``. ``Primitives`` stands for the basic read and write functions of the addressed register
+  type. If a :term:`Data Point` spans more than one register, the corresponding multiple-register functions must be
+  supported as well.
 
 
 .. note::
@@ -539,7 +566,9 @@ for Modbus TCP-IP):
 """"""""""""""""""
 
 The ``<modbusAttributes>`` element is optional, and may contain following optional elements that define additional
-properties of the Modbus interface.
+properties of the Modbus interface. It can be defined on interface level (within ``<modbusInterface>``),
+on :term:`Functional Profile` level (within ``<functionalProfileListElement>``) and on :term:`Data Point` level
+(within ``<dataPointListElement>``), e.g. to define a ``<scalingFactor>`` for a single :term:`Data Point`.
 
 .. note::
 
@@ -552,17 +581,23 @@ The  ``modbusAttributes`` element is as follows (all elements are optional):
 .. code-block:: xml
 
     <modbusAttributes>
+        <scalingFactor>
+            <multiplicator>1</multiplicator>
+            <powerof10>-1</powerof10>
+        </scalingFactor>
         <pollingLatencyMs>500</pollingLatencyMs>
         <accessProtection>
             <modbusExceptionCode>IllegalFunction</modbusExceptionCode>
             <modbusExceptionCode>IllegalAddress</modbusExceptionCode>
             <isEnabled>true</isEnabled>
         </accessProtection>
-        <layer6Deviation>
-            <2RegBase1000_L2H/>
-        </layer6Deviation>
+        <layer6Deviation>2RegBase1000_L2H</layer6Deviation>
     </modbusAttributes>
 
+* ``<scalingFactor>``: Converts the integer value of the device into the value of the generic interface:
+  ``generic value = device value * multiplicator * 10^powerof10``. Contains ``<multiplicator>`` and ``<powerof10>``.
+* ``<stepByIncrement>``: Step for increment, used to skip illegal values (for future use).
+* ``<sunssf>``: SunSpec specific scale factor ``p`` (-10 … +10): ``generic value = device value * 10^p``.
 * ``<pollingLatencyMs``: Defines the latency (delay between sending a request and receiving a response) of the data read
   from the :term:`Product` device.
 * ``<accessProtection>``: Modbus datapoints may be protected by execptions. If this is the case, a
@@ -593,6 +628,33 @@ The  ``modbusAttributes`` element is as follows (all elements are optional):
       address and MWh at the higher address, where ``higherUnit = 1000 * lowerUnit``.
     * ``2RegBase1000_H2L`` : 2 registers represent a combined value. As an example a metering value shows MWh at the lower
       address and kWh at the higher address, where ``higherUnit = 1000 * lowerUnit``.
+
+
+.. _<timeSyncBlockNotification>:
+
+<timeSyncBlockNotification>
+"""""""""""""""""""""""""""
+
+A ``<timeSyncBlockNotification>`` defines a block of registers that can be read at once and is held in a cache.
+:term:`Data Points` refer to the block with the ``<blockCacheIdentification>`` element within their
+``<dataPointListElement>`` (see :ref:`<modbusDataPointConfiguration>`). Their values are then taken from the cache
+until the time to live has expired.
+
+.. code-block:: xml
+
+    <timeSyncBlockNotification>
+        <blockCacheIdentification>CurrentBlock</blockCacheIdentification>
+        <firstAddress>40075</firstAddress>
+        <size>6</size>
+        <registerType>HoldRegister</registerType>
+        <timeToLiveMs>5000</timeToLiveMs>
+    </timeSyncBlockNotification>
+
+* ``<blockCacheIdentification>``: Identification of the block, used by the :term:`Data Points` to refer to it.
+* ``<firstAddress>``: Start address of the block.
+* ``<size>``: Size of the block in number of registers.
+* ``<registerType>``: The Modbus register type of the block, see :ref:`<modbusDataPointConfiguration>`.
+* ``<timeToLiveMs>``: Cache time of the block in milliseconds.
 
 
 .. _<restApiInterfaceDescription>:
@@ -632,6 +694,8 @@ The ``<restApiInterfaceDescription>`` element is structured as follows:
   See :ref:`<restApiServiceCall>` for details.
 * ``<restApiServiceCall>``: defines the web service call to get the bearer token. See :ref:`<restApiServiceCall>`.
 * ``<restApiBasic>``: username and password for basic authentication. See :ref:`<restApiBasic>`.
+* ``<restApiVerifyCertificate>``: optional. If ``true``, the server certificate is verified for HTTPS connections. If
+  ``false``, the server certificate is not verified. Can be a configuration value, e.g. ``{{verify_certificate}}``.
 
 
 .. _rest_api_authentication_methods:
@@ -821,7 +885,12 @@ An example for a ``restApiService`` call looks as follows:
   * PATCH
 * ``<requestPath>`` : determines the path used to access the web service endpoint. The path is concatenated
   with the base path given by the ``restApiUri`` within the ``<restApiInterfaceDescription>`` (see
-  :ref:`<restApiInterfaceDescription>`.
+  :ref:`<restApiInterfaceDescription>`).
+* ``<requestQuery>`` : optional list of ``<parameter>`` elements, each with a ``<name>`` and a ``<value>``, that are
+  added to the URL as query parameters. See :ref:`dynamic_request_parameters` for an example.
+* ``<requestForm>`` : optional list of ``<parameter>`` elements, each with a ``<name>`` and a ``<value>``, that are
+  sent as form parameters in the request body.
+* ``<requestBody>`` : optional text template for the request body.
 * ``<responseQuery>`` : is the container for the query parameters that extract the result value from the
   webservice response body.
 * ``<queryType>`` : determines the type of the query language. It is one of the following:
@@ -895,6 +964,7 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 * ``<tls>`` : if `true` SSL/TLS is used to secure the connection. Default is `false`.
 * ``<tlsVerifyCertificate>`` : If `true` the server certificate is verified on the client side. If `false` the
   server certificate is ignored.
+* ``<clientId>`` : optional client identifier used to connect to the message broker.
 * ``<messageBrokerAuthentication>`` : optional container for the message broker authentication parameters. If it is
   omitted, no authentication is used. It contains one of:
 
@@ -928,6 +998,54 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 
 
 
+.. _<contactInterface>:
+
+<contactInterface>
+""""""""""""""""""
+
+The ``<contactInterface>`` describes a :term:`Product` that is controlled through electrical contacts. Usually,
+an :term:`EID` with a contact interface is only used for documentation, as a :term:`Communicator` cannot access the
+contacts through the :term:`Communication Handler` libraries.
+
+.. code-block:: xml
+
+    <interfaceList>
+        <contactInterface>
+            <contactInterfaceDescription>
+                <numberOfContacts>2</numberOfContacts>
+                <contactStabilisationTimeMs>1000</contactStabilisationTimeMs>
+            </contactInterfaceDescription>
+            <functionalProfileList>
+                ...
+            </functionalProfileList>
+        </contactInterface>
+    </interfaceList>
+
+* ``<numberOfContacts>`` : the number of contacts.
+* ``<contactStabilisationTimeMs>`` : time in milliseconds until a contact has reached a stable state after switching.
+
+The :term:`Data Points` of a contact interface have no interface specific configuration.
+
+
+.. _<genericInterface>:
+
+<genericInterface>
+""""""""""""""""""
+
+The ``<genericInterface>`` describes a :term:`Product` without a specified transport service. It contains only the
+``<functionalProfileList>``, and its :term:`Data Points` have no interface specific configuration.
+
+.. code-block:: xml
+
+    <interfaceList>
+        <genericInterface>
+            <functionalProfileList>
+                ...
+            </functionalProfileList>
+        </genericInterface>
+    </interfaceList>
+
+
 .. _<functionalProfileList>:
 
 <functionalProfileList>
@@ -958,6 +1076,48 @@ The ``<functionalProfileList>`` is structured as follows:
 * ``<functionalProfile>`` : contains the identifaction and general description of the :term:`Functional Profile`. For
   details see :ref:`<functionalProfile>`.
 * ``<dataPointList>`` : container for all :term:`Data Points` ( :ref:`<dataPointListElement>` ) supported by this :term:`Functional Profile`.
+
+
+.. _eid_generic_attributes:
+
+<genericAttributeList>
+""""""""""""""""""""""
+
+Generic attributes describe static characteristics of the :term:`Product` (see :ref:`generic_attributes` for the
+available attributes and their inheritance rules). In the :term:`EID`, an optional ``<genericAttributeList>`` can be
+defined on three levels:
+
+* Device level: as child of the root element, after the ``<configurationList>``.
+* :term:`Functional Profile` level: within the ``<functionalProfileListElement>``, after the ``<functionalProfile>``.
+* :term:`Data Point` level: within the ``<dataPointListElement>``, after the ``<dataPoint>``.
+
+Each ``<genericAttributeListElement>`` contains the ``<name>`` of the generic attribute and either
+
+* a ``<dataType>``, a ``<value>`` and a ``<unit>``, or
+* a nested ``<genericAttributeList>`` for generic attributes with several values, such as ``SmoothTransition``.
+
+Example:
+
+.. code-block:: xml
+
+    <functionalProfileListElement>
+        <functionalProfile> ... </functionalProfile>
+        <genericAttributeList>
+            <genericAttributeListElement>
+                <name>SmoothTransition</name>
+                <genericAttributeList>
+                    <genericAttributeListElement>
+                        <name>window</name>
+                        <dataType><float32/></dataType>
+                        <value>100</value>
+                        <unit>SECONDS</unit>
+                    </genericAttributeListElement>
+                    ...
+                </genericAttributeList>
+            </genericAttributeListElement>
+        </genericAttributeList>
+        <dataPointList> ... </dataPointList>
+    </functionalProfileListElement>
 
 
 .. _<functionalProfile>:
@@ -1221,36 +1381,65 @@ Since specification 2.3 Modbus supports separate register addresses for read-wri
 
 * ``<numberOfRegisters>`` : the number of registers to read (simultaneously) to get the value.
 
+For the ``boolean`` data type, the optional child elements ``<trueValue>`` and ``<falseValue>`` define the register
+values that represent ``true`` and ``false``.
+
+In addition to the ``<modbusDataPointConfiguration>``, the ``<dataPointListElement>`` of a Modbus :term:`Data Point`
+can contain:
+
+* ``<blockCacheIdentification>`` : refers to a ``<timeSyncBlockNotification>``. The value of the :term:`Data Point` is
+  read as part of this block and cached. See :ref:`<timeSyncBlockNotification>`.
+* ``<modbusAttributes>`` : Modbus attributes that apply to this :term:`Data Point` only. See :ref:`<modbusAttributes>`.
+
+.. code-block:: xml
+
+    <dataPointListElement>
+        <dataPoint> ... </dataPoint>
+        <modbusDataPointConfiguration> ... </modbusDataPointConfiguration>
+        <blockCacheIdentification>CurrentBlock</blockCacheIdentification>
+        <modbusAttributes>
+            <scalingFactor>
+                <multiplicator>1</multiplicator>
+                <powerof10>-1</powerof10>
+            </scalingFactor>
+        </modbusAttributes>
+    </dataPointListElement>
+
 
 .. _<restApiDataPointConfiguration>:
 
 <restApiDataPointConfiguration>
 """""""""""""""""""""""""""""""
 
-The ``<restApiDataPoint>`` configuration defines the REST API service calls to read and write a :term:`Data Point`.
-The ``<restApiDataPoint>`` allows the following element arrangements:
+The ``<restApiDataPointConfiguration>`` defines the REST API service calls to read and write a :term:`Data Point`.
+The ``<restApiDataPointConfiguration>`` allows the following element arrangements:
 
 
-* Separate read and write ServiceCall element to access the :term:`Data Point`
+* Separate read and write ServiceCall elements to access the :term:`Data Point`. Either of them can be omitted for a
+  read-only or write-only :term:`Data Point`.
 
     .. code-block:: xml
 
-        <restApiDataPoint>
+        <restApiDataPointConfiguration>
+            <dataType>...</dataType>
             <restApiReadServiceCall>
                 ... Service Call definition for reading ...
             </restApiReadServiceCall>
             <restApiWriteServiceCall>
                 ... Service Call definition for writing ...
-        </restaApiDataPoint>
+            </restApiWriteServiceCall>
+        </restApiDataPointConfiguration>
+
 * Deprecated formulation for a read or write only :term:`Data Point`
 
     .. code-block:: xml
 
-        <restApiDataPoint>
+        <restApiDataPointConfiguration>
+            <dataType>...</dataType>
             <restApiServiceCall>
                 ... ServiceCall definition for either reading or writing  ...
             </restApiServiceCall>
-        </restaApiDataPoint>
+        </restApiDataPointConfiguration>
 
 Example ``<restApiDataPointConfiguration>``:
 
@@ -1412,12 +1601,16 @@ Example ``<messagingDataPointConfiguration>``:
         JSON_object    a single JSON object
         ============== =====================
 
-* ``<writeCmdMessags>``   : Message definition to write a value to the device.
+* ``<writeCmdMessage>``   : Message definition to write a value to the device.
 * ``<readCmdMessage>``    : Message to trigger the device to send a message with a :term:`Data Point` value. The response message containing the :term:`Data Point` value is then received by the ``<inMessage>`` subscription.
 * ``<inMessage>``         : Message definition to receive a :term:`Data Point` value.
 * ``<topic>`` : The topic to send a message to (``<readCmdMessage>``, ``<writeCmdMessage>``) or subscribe to (``<inMessage>``).
-* ``<template>`` : Defines the message template for the message to be sent (``<readCmdMessage>``, ``<writeCmdMessage>``)
+* ``<template>`` : Defines the message template for the message to be sent (``<readCmdMessage>``, ``<writeCmdMessage>``).
+  The template of a ``<writeCmdMessage>`` must contain the placeholder ``[[value]]``, which is replaced with the value
+  written to the device.
 * ... optional data mapping: Supported by ``<readCmdMessage>``, ``<writeCmdMessage>``. Allows data mapping from the generic to the device specific interface. For a detailed description see the blue boxes below.
+* ``<filter>`` : Optional filter of the ``<inMessage>``. Only messages that pass the filter are accepted. See
+  :ref:`message_filter`.
 * ``<responseQuery>`` : Defines the query to retrieve the :term:`Data Point` value from the incoming message.
 * ``<queryType>`` : The type of the query
 * ``<query>`` : The query expression in the query language as defined by the ``<queryType>``
@@ -1480,6 +1673,138 @@ Example ``<messagingDataPointConfiguration>``:
             </valueMapping>
         </writeCmdMessage>
 
+
+
+.. _messaging_data_point_patterns:
+
+Messaging Data Point Patterns
+.............................
+
+The generic API supports the following functions for messaging :term:`Data Points`:
+
+* ``getVal(functionalProfile, dataPoint)``: read the current value.
+* ``setVal(functionalProfile, dataPoint, value)``: write a value.
+* ``subscribe(functionalProfile, dataPoint, callback)``: receive values asynchronously.
+
+The communication flows are as follows:
+
+.. code-block:: none
+
+    setVal:
+    [Communicator] -- msg(set value) --> [Broker] -- msg(set value) --> [Device]
+
+    getVal:
+    [Communicator] -- msg(read cmd) ---> [Broker] -- msg(read cmd) ---> [Device]
+    [Communicator] <-- msg(read resp) -- [Broker] <-- msg(read resp) -- [Device]
+
+    subscribe:
+    [Communicator] <-- msg(value) ------ [Broker] <-- msg(value) ------ [Device]
+                   <-- msg(value) ------ [Broker] <-- msg(value) ------
+                   <-- msg(value) ------ [Broker] <-- msg(value) ------
+
+Depending on the device, the following combinations of message elements are possible:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 25 40 35
+
+    * - :term:`Data Point`
+      - Message elements
+      - Supported functions
+    * - Read-only, subscribe only
+      - ``<inMessage>``
+      - ``subscribe()``
+    * - Read-only
+      - ``<readCmdMessage>`` and ``<inMessage>``
+      - ``getVal()``, ``subscribe()``
+    * - Write-only
+      - ``<writeCmdMessage>``
+      - ``setVal()``
+    * - Read-write
+      - ``<readCmdMessage>``, ``<writeCmdMessage>`` and ``<inMessage>``
+      - ``getVal()``, ``setVal()``, ``subscribe()``
+
+A read-only :term:`Data Point` that supports ``subscribe()`` only has no read command. The device publishes the
+values on the topic of the ``<inMessage>``:
+
+.. code-block:: xml
+
+    <messagingDataPointConfiguration>
+        <messagingDataType>
+            <number/>
+        </messagingDataType>
+        <inMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+        </inMessage>
+    </messagingDataPointConfiguration>
+
+A read-write :term:`Data Point` uses all three message elements. The ``<readCmdMessage>`` triggers the device to send
+the value, which is received with the ``<inMessage>``:
+
+.. code-block:: xml
+
+    <messagingDataPointConfiguration>
+        <messagingDataType>
+            <number/>
+        </messagingDataType>
+        <readCmdMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+            <template>{ "command": "read" }</template>
+        </readCmdMessage>
+        <writeCmdMessage>
+            <topic>actuator/analogue/voltage_dc_out1</topic>
+            <template>{ "command": "write", "value": [[value]] }</template>
+        </writeCmdMessage>
+        <inMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+        </inMessage>
+    </messagingDataPointConfiguration>
+
+
+.. _message_filter:
+
+Message Filter
+..............
+
+If several :term:`Data Points` receive messages on the same topic, the ``<filter>`` element of the ``<inMessage>``
+selects the messages that belong to the :term:`Data Point`. The filter contains one of the following elements:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 30 70
+
+    * - Filter
+      - Description
+    * - ``<plaintextFilter>``
+      - Accepts the message if the payload matches the regular expression in ``<matchesRegex>``.
+    * - ``<jmespathFilter>``
+      - Applies the JMESPath expression in ``<query>`` to the payload, and accepts the message if the result matches
+        the regular expression in ``<matchesRegex>``.
+    * - ``<jsonataFilter>``
+      - Same as ``<jmespathFilter>``, but with a JSONata expression in ``<query>``.
+    * - ``<regexFilter>``
+      - Same as ``<jmespathFilter>``, but with a regular expression in ``<query>``.
+    * - ``<xpapathFilter>``
+      - Same as ``<jmespathFilter>``, but with an XPath expression in ``<query>``. Note: the element name is
+        misspelled in the schema and will be corrected to ``<xpathFilter>`` in the next major version.
+
+Example: accept only messages of the sensor with ID 1, and read the value from the message:
+
+.. code-block:: xml
+
+    <inMessage>
+        <topic>sensors/analogue</topic>
+        <filter>
+            <jmespathFilter>
+                <query>sensorId</query>
+                <matchesRegex>1</matchesRegex>
+            </jmespathFilter>
+        </filter>
+        <responseQuery>
+            <queryType>JMESPathExpression</queryType>
+            <query>value</query>
+        </responseQuery>
+    </inMessage>
 
 
 .. _<dataType>:
