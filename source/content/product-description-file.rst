@@ -70,8 +70,8 @@ Example:
   </deviceName>
 
 
-<manufacturer>
-""""""""""""""
+<manufacturerName>
+""""""""""""""""""
 
 The name of the manufacturer
 
@@ -79,9 +79,21 @@ Example:
 
 .. code-block:: xml
 
-  <manufacturer>
+  <manufacturerName>
     CLEMAP
-  </manufacturer>
+  </manufacturerName>
+
+<specificationOwnerIdentification>
+""""""""""""""""""""""""""""""""""
+
+Identifies the owner of the declaration. This is normally the manufacturer, but can differ for 3rd party
+declarations. The number is assigned by the SmartGridready declaration office.
+
+Example:
+
+.. code-block:: xml
+
+  <specificationOwnerIdentification>0</specificationOwnerIdentification>
 
 <releaseNotes>
 """"""""""""""
@@ -102,18 +114,37 @@ Example:
     </changeLog>
   </releaseNotes>
 
+.. _<deviceInformation>:
+
 <deviceInformation>
 """""""""""""""""""
 
 Common device information, together with a legible description.
 
-Explanations of specific child elements:
+Explanations of the child elements (all elements are optional, except ``<deviceCategory>`` and ``<isLocalControl>``):
 
+* **<alternativeNames>**: names of the :term:`Product` used in other standards, see :ref:`alternative_names`.
 * **<legibleDescription>**: The CDATA[[]] container allows formatting text with HTML syntax. This is used for the
-  :term:`Product` description text in the `SGr library <https://library.smartgridready.ch/>`_.
-* **<deviceCategory>**: The device category consists of an enumerated list of device categories inherited from the
-  EEBUS specification.
-* **<levelOfOperation>** see :ref:`level_of_operation`
+  :term:`Product` description text in the `SGr library <https://library.smartgridready.ch/>`_. Can occur once per
+  language.
+* **<deviceCategory>**: The type of the :term:`Product`, see :ref:`device_category`.
+* **<isLocalControl>**: ``true`` if the services are provided within the local area (e.g. local network), ``false``
+  if the service is based on a cloud.
+* **<softwareRevision>**: software version of the :term:`Product` this :term:`EID` applies to.
+* **<hardwareRevision>**: hardware version of the :term:`Product` this :term:`EID` applies to.
+* **<brandName>**: brand name of the :term:`Product`.
+* **<powerSource>**: power supply type. One of ``unknown``, ``mains1Phase``, ``mains3Phase``,
+  ``mains1Phase, mains3Phase``, ``battery``, ``dc``.
+* **<nominalPower>**: nominal power of the device (installation).
+* **<manufacturerSpecificationIdentification>**: the manufacturer's specification identifier.
+* **<manufacturerLabel>**: the manufacturer's label of the device.
+* **<generalRemarks>**: remarks and disclaimer statements of the :term:`EID` author.
+* **<levelOfOperation>** see :ref:`level_of_operation`. The level of operation of the :term:`Product` is defined by the
+  highest level of its :term:`Functional Profiles`.
+* **<versionNumber>**: version of the :term:`EID`. The first two parts (``primaryVersionNumber`` and
+  ``secondaryVersionNumber``) must match the version in the file name (see :ref:`eid_file_naming`).
+* **<testState>**: test state of the :term:`EID`. One of ``None``, ``Tested``, ``Confirmed``, ``Verified``.
+* **<programmerHints>**: additional device-specific implementation hints. Can occur once per language.
 
 Example:
 
@@ -142,6 +173,101 @@ Example:
     </versionNumber>
     <testState>Verified</testState>
   </deviceInformation>
+
+
+.. _device_category:
+
+Device Category
+"""""""""""""""
+
+The ``<deviceCategory>`` defines the type of the :term:`Product`. The list of device categories is inherited from the
+EEBUS specification. Possible values are:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 40 60
+
+    * - Device Category
+      - Remarks
+    * - Battery, BatterySystem
+      -
+    * - ChargingStation
+      - EEBUS: ChargingOutlet
+    * - Compressor
+      -
+    * - DeviceInformation
+      -
+    * - DHWCircuit, DHWStorage, InstantDHWHeater, SolarDHWStorage
+      - Domestic hot water
+    * - Dishwasher, Dryer, Washer
+      -
+    * - ElectricalImmersionHeater
+      -
+    * - ElectricityGenerationSystem, ElectricityStorageSystem
+      -
+    * - EV, EVSE
+      -
+    * - Fan, Pump
+      -
+    * - GasHeatingAppliance, OilHeatingAppliance
+      -
+    * - Generic
+      -
+    * - HeatingBufferStorage, HeatingCircuit, HeatingObject, HeatingZone
+      -
+    * - HeatPumpAppliance
+      -
+    * - HeatSinkCircuit, HeatSourceCircuit, HeatSourceUnit, RefrigerantCircuit, SolarThermalCircuit
+      -
+    * - Household
+      -
+    * - HVACController, HVACRoom
+      -
+    * - Inverter, PVSystem
+      -
+    * - SGCP
+      - EEBUS: GridConnectionPointOfPremises
+    * - SmartEnergyAppliance
+      -
+    * - SubMeterElectricity, TemperatureSensor
+      -
+    * - Actuator, CEM, Controller, DynamicTariff, EnvCondition, FlexBuildingCampus, Metering, Sensor
+      - Since specification 0.2.3
+
+
+.. _alternative_names:
+
+Alternative Names
+"""""""""""""""""
+
+The optional ``<alternativeNames>`` element can be used on :term:`Product`, :term:`Functional Profile` and
+:term:`Data Point` level. It contains the names used in other standards like EEBUS, IEC 61850, SAREF4ENER, etc.
+All child elements are optional:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 25 75
+
+    * - Element
+      - Description
+    * - ``<sLV1Name>``
+      - Currently not used. Reserved for legacy compatibility in case elements are renamed in future versions.
+    * - ``<workName>``
+      - Work name for temporary use.
+    * - ``<manufName>``
+      - Name used internally by the manufacturer.
+    * - ``<iec61850Name>``
+      - IEC 61850 terminology.
+    * - ``<sarefName>``
+      - SAREF for ENER terminology (https://saref.etsi.org).
+    * - ``<eebusName>``
+      - EEBUS terminology.
+    * - ``<sunSpecName>``
+      - SunSpec terminology (https://sunspec.org).
+    * - ``<hpBwpName>``
+      - bwp (German Heat Pump Association) terminology for HVAC.
+    * - ``<en17609Name>``
+      - EN 17609 terminology.
 
 
 
@@ -176,6 +302,15 @@ with the actual configuration value during installation or instantiation.
 
 This convention enables the use of the same :term:`EID` for multiple device instances by parameterizing instance-specific
 values.
+
+Each ``<configurationListElement>`` contains:
+
+* ``<name>`` : the key of the configuration value, used in the placeholder ``{{name}}``.
+* ``<dataType>`` : the data type of the configuration value.
+* ``<defaultValue>`` : optional default value of the configuration value.
+* ``<configurationDescription>`` : optional description of the configuration value, once per language (up to 4).
+  It contains the description text in ``<textElement>``, the ``<language>`` and a short ``<label>`` to be displayed
+  when configuring the device.
 
 Example:
 
@@ -214,11 +349,13 @@ The interface list element lists the communication interfaces supported by the :
 * **Modbus**
 
     * RTU, RTU-ASCII, modbus over serial interface RS232 and RS485.
-    * TCPIP, TCPIP-ASCII
+    * TCPIP, TCPIP-ASCII, RTU-TCPIP
     * UDPIP, UDPIP-ASCII
 
 * **REST-API** HTTP, HTTPS
 * **Messaging** MQTT
+* **Contact** electrical contacts, see :ref:`<contactInterface>`
+* **Generic** no transport service specified, see :ref:`<genericInterface>`
 
 For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follows:
 
@@ -229,12 +366,15 @@ For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follow
             <modbusInterfaceDescription>
                 ...
             </modbusInterfaceDescription>
-            <modbusAtttributes>
+            <modbusAttributes>
                 ...
             </modbusAttributes>
             <functionalProfileList>
                 ...
             </functionalProfileList>
+            <timeSyncBlockNotification>
+                ...
+            </timeSyncBlockNotification>
         </modbusInterface>
     </interfaceList>
 
@@ -242,6 +382,8 @@ For **Modbus** interfaces, the basic ``<interfaceList>`` is structured as follow
   See :ref:`<modbusInterfaceDescription>`.
 * ``<modbusAttributes>`` contains optional attributes that describe additional modbus properties that
   might be needed to operate. See :ref:`<modbusAttributes>`.
+* ``<timeSyncBlockNotification>`` optional, can occur multiple times. Defines a block of registers that is read at
+  once and cached. See :ref:`<timeSyncBlockNotification>`.
 * ``<functionalProfileList>``. Contains a list of functional profiles supported by the Modbus interface.
   See :ref:`<functionalProfileList>`
 
@@ -283,13 +425,17 @@ For **Messaging** interfaces, the basic ``<interfaceList>`` is structured as fol
         </messagingInterface>
     </interfaceList>
 
-* ``<restApiInterfaceDescription>`` describes the details needed to setup the communication with
-  the Messaging service such as an MQTT message broker. See `<messagingInterfaceDescription>`_.
-* ``<functionalProfileList>``. Contains a list of supported functional profiles supported by the REST-API interface.
+* ``<messagingInterfaceDescription>`` describes the details needed to setup the communication with
+  the Messaging service such as an MQTT message broker. See :ref:`<messagingInterfaceDescription>`.
+* ``<functionalProfileList>``. Contains a list of supported functional profiles supported by the messaging interface.
   See :ref:`<functionalProfileList>`
 
 
 .. note::
+
+    Although the schema allows more than one interface within the ``<interfaceList>``, it is strongly recommended to
+    create a separate :term:`EID` for each communication interface a :term:`Product` supports
+    (see :ref:`eid_file_naming` for the optional interface suffix in the file name).
 
     The current :term:`Communication Handler` libraries `SGrJava <https://github.com/SmartGridready/SGrJava>`_ and `SGrPython <https://github.com/SmartGridready/SGrPython>`_ do support only
     one interface listed within the ``<interfaceList>``.
@@ -314,7 +460,7 @@ Modbus RTU):
 
 .. code-block:: xml
 
-    <modbusInterfaceDescripion>
+    <modbusInterfaceDescription>
         <modbusInterfaceSelection>RTU</modbusInterfaceSelection>
         <modbusRtu>
               <slaveAddr>{{slave_id}}</slaveAddr>
@@ -327,6 +473,7 @@ Modbus RTU):
                 <baudRatesSupported>1200</baudRatesSupported>
                 <baudRatesSupported>2400</baudRatesSupported>
                 <baudRatesSupported>4800</baudRatesSupported>
+                <baudRatesSupported>5600</baudRatesSupported>
                 <baudRatesSupported>9600</baudRatesSupported>
                 <baudRatesSupported>19200</baudRatesSupported>
                 <baudRatesSupported>38400</baudRatesSupported>
@@ -341,7 +488,7 @@ Modbus RTU):
         </modbusRtu>
     </modbusInterfaceDescription>
 
-*   ``<modbusInterfaceSelection``: one of:
+*   ``<modbusInterfaceSelection>``: one of:
 
     * RTU
     * RTU-ASCII
@@ -376,13 +523,33 @@ for Modbus TCP-IP):
 
     * TCPIP
     * TCPIP-ASCII
+    * RTU-TCPIP
     * UDPIP
     * UDPIP-ASCII
 
 * ``<modbusTcp>``: Container for the TCP-IP and UDP connection properties.
 * ``<port>{{ip_port}}</port>``: The TCP/UDP IP port,
-* ``<address>{{ip_address}}</address>``: The TCP/UDP IP address (v4, v6).
+* ``<address>{{ip_address}}</address>``: The TCP/UDP IP address (v4, v6) or host name.
 * ``<slaveId>``: The modbus slave-ID to be adressed.
+* ``<timeout>``: Optional timeout value.
+
+The following elements of ``<modbusInterfaceDescription>`` apply to all Modbus interface types:
+
+* ``<firstRegisterAddressIsOne>``: ``true`` if the register addresses of the device start at 1, ``false`` if they start
+  at 0.
+* ``<bitOrder>``: The bit order used to convert the data between the device and the generic interface. One of:
+
+    * BigEndian
+    * ChangeDWordOrder
+    * ChangeWordOrder
+    * ChangeByteOrder
+    * ChangeBitOrder
+
+* ``<masterFunctionsSupportedList>``: Optional list of the Modbus function codes that a master (client) may use with
+  the device, one ``<masterFunctionsSupported>`` element per function, e.g. ``ReadInputRegisters`` or
+  ``WriteSingleHoldingRegister``. ``Primitives`` stands for the basic read and write functions of the addressed register
+  type. If a :term:`Data Point` spans more than one register, the corresponding multiple-register functions must be
+  supported as well.
 
 
 .. note::
@@ -399,30 +566,32 @@ for Modbus TCP-IP):
 """"""""""""""""""
 
 The ``<modbusAttributes>`` element is optional, and may contain following optional elements that define additional
-properties of the Modbus interface.
-
-.. note::
-
-   ``<modbusAttributes>`` are not supported by the current libraries `SGrJava <https://github.com/SmartGridready/SGrJava>`_
-   and `SGrPython <https://github.com/SmartGridready/SGrPython>`_
-
+properties of the Modbus interface. It can be defined on interface level (within ``<modbusInterface>``),
+on :term:`Functional Profile` level (within ``<functionalProfileListElement>``) and on :term:`Data Point` level
+(within ``<dataPointListElement>``), e.g. to define a ``<scalingFactor>`` for a single :term:`Data Point`.
 
 The  ``modbusAttributes`` element is as follows (all elements are optional):
 
 .. code-block:: xml
 
     <modbusAttributes>
+        <scalingFactor>
+            <multiplicator>1</multiplicator>
+            <powerof10>-1</powerof10>
+        </scalingFactor>
         <pollingLatencyMs>500</pollingLatencyMs>
         <accessProtection>
             <modbusExceptionCode>IllegalFunction</modbusExceptionCode>
             <modbusExceptionCode>IllegalAddress</modbusExceptionCode>
             <isEnabled>true</isEnabled>
         </accessProtection>
-        <layer6Deviation>
-            <2RegBase1000_L2H/>
-        </layer6Deviation>
+        <layer6Deviation>2RegBase1000_L2H</layer6Deviation>
     </modbusAttributes>
 
+* ``<scalingFactor>``: Converts the integer value of the device into the value of the generic interface:
+  ``generic value = device value * multiplicator * 10^powerof10``. Contains ``<multiplicator>`` and ``<powerof10>``.
+* ``<stepByIncrement>``: Step for increment, used to skip illegal values (for future use).
+* ``<sunssf>``: SunSpec specific scale factor ``p`` (-10 … +10): ``generic value = device value * 10^p``.
 * ``<pollingLatencyMs``: Defines the latency (delay between sending a request and receiving a response) of the data read
   from the :term:`Product` device.
 * ``<accessProtection>``: Modbus datapoints may be protected by execptions. If this is the case, a
@@ -455,6 +624,33 @@ The  ``modbusAttributes`` element is as follows (all elements are optional):
       address and kWh at the higher address, where ``higherUnit = 1000 * lowerUnit``.
 
 
+.. _<timeSyncBlockNotification>:
+
+<timeSyncBlockNotification>
+"""""""""""""""""""""""""""
+
+A ``<timeSyncBlockNotification>`` defines a block of registers that can be read at once and is held in a cache.
+:term:`Data Points` refer to the block with the ``<blockCacheIdentification>`` element within their
+``<dataPointListElement>`` (see :ref:`<modbusDataPointConfiguration>`). Their values are then taken from the cache
+until the time to live has expired.
+
+.. code-block:: xml
+
+    <timeSyncBlockNotification>
+        <blockCacheIdentification>CurrentBlock</blockCacheIdentification>
+        <firstAddress>40075</firstAddress>
+        <size>6</size>
+        <registerType>HoldRegister</registerType>
+        <timeToLiveMs>5000</timeToLiveMs>
+    </timeSyncBlockNotification>
+
+* ``<blockCacheIdentification>``: Identification of the block, used by the :term:`Data Points` to refer to it.
+* ``<firstAddress>``: Start address of the block.
+* ``<size>``: Size of the block in number of registers.
+* ``<registerType>``: The Modbus register type of the block, see :ref:`<modbusDataPointConfiguration>`.
+* ``<timeToLiveMs>``: Cache time of the block in milliseconds.
+
+
 .. _<restApiInterfaceDescription>:
 
 <restApiInterfaceDescription>
@@ -485,24 +681,63 @@ The ``<restApiInterfaceDescription>`` element is structured as follows:
 * ``<restApiUri>``: the base URI use to connect to the web service. This value must be common for all :term:"Data Points"
   listed within the element :ref:`<functionalProfileList>`. Specific endpoint addresses can be configured as path relative
   to the URI given in ``restApiUri``
-* ``restApiAuthenticationMethod`` the authentication method used to connect to the server. One of
-
-   * NoSecurityScheme : no security is applied
-   * BearerSecurityScheme : a bearer token is needed to authenticate. See :ref:`<restApiBearer>`.
-   * ApiKeySecurityScheme : an API key is used to access the webservice: Add the API key to the http header for each
-     datapoint definition.
-   * BasicSecurityScheme : use username and password. See :ref:`<restApiBasic>`
-   * DigestSecurityScheme : use a digest securty scheme: RFU.
-   * PskSecurityScheme : use a PSK security scheme: RFU.
-   * OAuth2SecurityScheme : use OAuth2 : RFU.
-   * HawkSecurityScheme : use Hawk security scheme : RFU.
-   * AwsSignatureSecurityScheme : use AWS security scheme. Add the API key to the http header for each datapoint definition.
-     See the 'Note'in :ref:`<restApiServiceCall>` on how to add an authentication header to the web service call.
-
+* ``restApiAuthenticationMethod`` the authentication method used to connect to the server. See
+  :ref:`rest_api_authentication_methods`.
 * ``<restApiBearer>``: container for the web service call to authenticate and get the bearer token. The received bearer token
   is then added to the http header for each subsequent WEB service call to read :term:`Data Points`.
   See :ref:`<restApiServiceCall>` for details.
 * ``<restApiServiceCall>``: defines the web service call to get the bearer token. See :ref:`<restApiServiceCall>`.
+* ``<restApiBasic>``: username and password for basic authentication. See :ref:`<restApiBasic>`.
+* ``<restApiVerifyCertificate>``: optional. If ``true``, the server certificate is verified for HTTPS connections. If
+  ``false``, the server certificate is not verified. Can be a configuration value, e.g. ``{{verify_certificate}}``.
+
+
+.. _rest_api_authentication_methods:
+
+REST API Authentication Methods
+"""""""""""""""""""""""""""""""
+
+The ``<restApiAuthenticationMethod>`` element defines the authentication method used for the web service calls.
+One of:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 30 70
+
+    * - Authentication method
+      - Description
+    * - NoSecurityScheme
+      - No authentication needed.
+    * - BearerSecurityScheme
+      - Authentication with a bearer token in the HTTP header ``Authorization: Bearer <token>``. The token is
+        requested with the service call defined in ``<restApiBearer>``, see :ref:`<restApiBearer>`.
+    * - ApiKeySecurityScheme
+      - Authentication with an API key, as often used by cloud services. Add the API key to the HTTP header of each
+        data point service call, see the note in :ref:`<restApiServiceCall>`.
+    * - BasicSecurityScheme
+      - Authentication with username and password in the HTTP header
+        ``Authorization: Basic base64(username:password)``, see :ref:`<restApiBasic>`.
+    * - DigestSecurityScheme
+      - Uses a hash instead of plain text to exchange credentials such as passwords. Reserved for future use.
+    * - PskSecurityScheme
+      - Uses pre-shared keys (PSK) to secure the communication between the two partners, as used by some IoT
+        devices. Reserved for future use.
+    * - OAuth2SecurityScheme
+      - Authorization framework that allows third-party applications to get limited access to a user's resources
+        without exposing the user's credentials. Reserved for future use.
+    * - HawkSecurityScheme
+      - Uses a security token/signature within the HTTP header, e.g.
+        ``Authorization: Hawk id="dh37fgj492je", ts="1353832234", nonce="j4h3g2", mac="bhCQXTVyfj5cmA9uKkPFx1zeOXM="``.
+        Reserved for future use.
+    * - AwsSignatureSecurityScheme
+      - AWS Signature for authenticating requests to AWS services. Add the authentication header to each data point
+        service call, see the note in :ref:`<restApiServiceCall>`.
+
+.. note::
+
+    The authentication of the other interfaces is defined differently: Messaging interfaces use the
+    ``<messageBrokerAuthentication>`` element (see :ref:`<messagingInterfaceDescription>`). Modbus interfaces
+    have no authentication.
 
 
 .. _<restApiBearer>:
@@ -644,7 +879,12 @@ An example for a ``restApiService`` call looks as follows:
   * PATCH
 * ``<requestPath>`` : determines the path used to access the web service endpoint. The path is concatenated
   with the base path given by the ``restApiUri`` within the ``<restApiInterfaceDescription>`` (see
-  :ref:`<restApiInterfaceDescription>`.
+  :ref:`<restApiInterfaceDescription>`).
+* ``<requestQuery>`` : optional list of ``<parameter>`` elements, each with a ``<name>`` and a ``<value>``, that are
+  added to the URL as query parameters. See :ref:`dynamic_request_parameters` for an example.
+* ``<requestForm>`` : optional list of ``<parameter>`` elements, each with a ``<name>`` and a ``<value>``, that are
+  sent as form parameters in the request body.
+* ``<requestBody>`` : optional text template for the request body.
 * ``<responseQuery>`` : is the container for the query parameters that extract the result value from the
   webservice response body.
 * ``<queryType>`` : determines the type of the query language. It is one of the following:
@@ -682,7 +922,7 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 
 .. code-block:: xml
 
-    <messageingInterface>
+    <messagingInterface>
       <messagingInterfaceDescription>
         <platform>MQTT5</platform>
         <messageBrokerList>
@@ -718,8 +958,9 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
 * ``<tls>`` : if `true` SSL/TLS is used to secure the connection. Default is `false`.
 * ``<tlsVerifyCertificate>`` : If `true` the server certificate is verified on the client side. If `false` the
   server certificate is ignored.
-* ``<messageBrokerAuthentication>`` : container for the message broker authentication parameters it contains one
-  of :
+* ``<clientId>`` : optional client identifier used to connect to the message broker.
+* ``<messageBrokerAuthentication>`` : optional container for the message broker authentication parameters. If it is
+  omitted, no authentication is used. It contains one of:
 
   * ``<basicAuthentication>`` : uses username and password for authentication.
   * ``<clientCertificateAuthentication>`` : uses a SSL/TLS client certificate for authentication. Not supported by the
@@ -749,6 +990,54 @@ The ``<messagingInterfaceDescription>`` is structured as follows:
     The ``<clientCertificateAuthentication>`` is currently not supported by the `SGrJava <https://github.com/SmartGridready/SGrJava>`_
     and `SGrPython <https://github.com/SmartGridready/SGrPython>`_ libraries.
 
+
+
+.. _<contactInterface>:
+
+<contactInterface>
+""""""""""""""""""
+
+The ``<contactInterface>`` describes a :term:`Product` that is controlled through electrical contacts. Usually,
+an :term:`EID` with a contact interface is only used for documentation, as a :term:`Communicator` cannot access the
+contacts through the :term:`Communication Handler` libraries.
+
+.. code-block:: xml
+
+    <interfaceList>
+        <contactInterface>
+            <contactInterfaceDescription>
+                <numberOfContacts>2</numberOfContacts>
+                <contactStabilisationTimeMs>1000</contactStabilisationTimeMs>
+            </contactInterfaceDescription>
+            <functionalProfileList>
+                ...
+            </functionalProfileList>
+        </contactInterface>
+    </interfaceList>
+
+* ``<numberOfContacts>`` : the number of contacts.
+* ``<contactStabilisationTimeMs>`` : time in milliseconds until a contact has reached a stable state after switching.
+
+The :term:`Data Points` of a contact interface have no interface specific configuration.
+
+
+.. _<genericInterface>:
+
+<genericInterface>
+""""""""""""""""""
+
+The ``<genericInterface>`` describes a :term:`Product` without a specified transport service. It contains only the
+``<functionalProfileList>``, and its :term:`Data Points` have no interface specific configuration.
+
+.. code-block:: xml
+
+    <interfaceList>
+        <genericInterface>
+            <functionalProfileList>
+                ...
+            </functionalProfileList>
+        </genericInterface>
+    </interfaceList>
 
 
 .. _<functionalProfileList>:
@@ -781,6 +1070,48 @@ The ``<functionalProfileList>`` is structured as follows:
 * ``<functionalProfile>`` : contains the identifaction and general description of the :term:`Functional Profile`. For
   details see :ref:`<functionalProfile>`.
 * ``<dataPointList>`` : container for all :term:`Data Points` ( :ref:`<dataPointListElement>` ) supported by this :term:`Functional Profile`.
+
+
+.. _eid_generic_attributes:
+
+<genericAttributeList>
+""""""""""""""""""""""
+
+Generic attributes describe static characteristics of the :term:`Product` (see :ref:`generic_attributes` for the
+available attributes and their inheritance rules). In the :term:`EID`, an optional ``<genericAttributeList>`` can be
+defined on three levels:
+
+* Device level: as child of the root element, after the ``<configurationList>``.
+* :term:`Functional Profile` level: within the ``<functionalProfileListElement>``, after the ``<functionalProfile>``.
+* :term:`Data Point` level: within the ``<dataPointListElement>``, after the ``<dataPoint>``.
+
+Each ``<genericAttributeListElement>`` contains the ``<name>`` of the generic attribute and either
+
+* a ``<dataType>``, a ``<value>`` and a ``<unit>``, or
+* a nested ``<genericAttributeList>`` for generic attributes with several values, such as ``SmoothTransition``.
+
+Example:
+
+.. code-block:: xml
+
+    <functionalProfileListElement>
+        <functionalProfile> ... </functionalProfile>
+        <genericAttributeList>
+            <genericAttributeListElement>
+                <name>SmoothTransition</name>
+                <genericAttributeList>
+                    <genericAttributeListElement>
+                        <name>window</name>
+                        <dataType><float32/></dataType>
+                        <value>100</value>
+                        <unit>SECONDS</unit>
+                    </genericAttributeListElement>
+                    ...
+                </genericAttributeList>
+            </genericAttributeListElement>
+        </genericAttributeList>
+        <dataPointList> ... </dataPointList>
+    </functionalProfileListElement>
 
 
 .. _<functionalProfile>:
@@ -910,7 +1241,7 @@ The ``<dataPointListElement>`` consists of two parts:
     * ``W`` : write
     * ``RW`` : read and write
     * ``RWP`` : read and write persistent
-    * ``C`` : constant value
+    * ``C`` : constant value, see :ref:`constant_data_points`
 
 * ``<dataType>`` : the data type of the :term:`Data Point` 's value. For a list of supported data types
   see :ref:`<dataType>`.
@@ -918,6 +1249,9 @@ The ``<dataPointListElement>`` consists of two parts:
 * ``<legibleDescription>`` : multi language text describing the :term:`Data Point`.
 
 Following additional elements are valid withing the ``<dataPoint>`` element:
+
+* ``<value>`` : the constant value of the :term:`Data Point`. Required if ``<dataDirection>`` is ``C``, see
+  :ref:`constant_data_points`.
 
 * ``<arrayLength>`` : if the :term:`Data Point` provides an array of values, this element defines its size:
 
@@ -937,7 +1271,34 @@ Following additional elements are valid withing the ``<dataPoint>`` element:
   from a :term:`DSO` need a ``periodFrom`` and a ``periodTo`` parameter to define time period of interest.
   See :ref:`dynamic_request_parameters` for further details.
 * ``<alternativeNames>`` : used to support different ontology used by different standards like EEBUS, IEC6850,
-  SAREF4ENER etc.
+  SAREF4ENER etc. See :ref:`alternative_names`.
+
+The :term:`Data Points` of a :term:`Functional Profile` within the :term:`EID` must match the :term:`Data Points` of the
+published :term:`Functional Profile` (see :ref:`matching rules <functional_profile_matching>`):
+
+* All mandatory :term:`Data Points` of the :term:`Functional Profile` must be present.
+* Sub :term:`Data Points` (see :ref:`sub_data_points`) are handled in the same way as any other :term:`Data Point`.
+  However, a sub :term:`Data Point` may only be used if its main :term:`Data Point` is used as well.
+
+.. _constant_data_points:
+
+Constant Data Points
+....................
+
+A :term:`Product` can implement a :term:`Data Point` of a :term:`Functional Profile` with a constant value if the value
+is fixed in the :term:`Product`. Such a :term:`Data Point` uses the data direction ``C``, and its value must be defined
+in the ``<value>`` element. The example below implements a sub data point of the EVSE ``EMS_Current_Limit``
+:term:`Functional Profile` as a constant (see :ref:`evse`):
+
+.. code-block:: xml
+
+    <dataPoint>
+        <dataPointName>EMSCurrentLimit.SmoothTransition_Window</dataPointName>
+        <dataDirection>C</dataDirection>
+        <dataType><float32 /></dataType>
+        <value>0</value>
+        <unit>SECONDS</unit>
+    </dataPoint>
 
 
 .. _<modbusDataPointConfiguration>:
@@ -1014,36 +1375,65 @@ Since specification 2.3 Modbus supports separate register addresses for read-wri
 
 * ``<numberOfRegisters>`` : the number of registers to read (simultaneously) to get the value.
 
+For the ``boolean`` data type, the optional child elements ``<trueValue>`` and ``<falseValue>`` define the register
+values that represent ``true`` and ``false``.
+
+In addition to the ``<modbusDataPointConfiguration>``, the ``<dataPointListElement>`` of a Modbus :term:`Data Point`
+can contain:
+
+* ``<blockCacheIdentification>`` : refers to a ``<timeSyncBlockNotification>``. The value of the :term:`Data Point` is
+  read as part of this block and cached. See :ref:`<timeSyncBlockNotification>`.
+* ``<modbusAttributes>`` : Modbus attributes that apply to this :term:`Data Point` only. See :ref:`<modbusAttributes>`.
+
+.. code-block:: xml
+
+    <dataPointListElement>
+        <dataPoint> ... </dataPoint>
+        <modbusDataPointConfiguration> ... </modbusDataPointConfiguration>
+        <blockCacheIdentification>CurrentBlock</blockCacheIdentification>
+        <modbusAttributes>
+            <scalingFactor>
+                <multiplicator>1</multiplicator>
+                <powerof10>-1</powerof10>
+            </scalingFactor>
+        </modbusAttributes>
+    </dataPointListElement>
+
 
 .. _<restApiDataPointConfiguration>:
 
 <restApiDataPointConfiguration>
 """""""""""""""""""""""""""""""
 
-The ``<restApiDataPoint>`` configuration defines the REST API service calls to read and write a :term:`Data Point`.
-The ``<restApiDataPoint>`` allows the following element arrangements:
+The ``<restApiDataPointConfiguration>`` defines the REST API service calls to read and write a :term:`Data Point`.
+The ``<restApiDataPointConfiguration>`` allows the following element arrangements:
 
 
-* Separate read and write ServiceCall element to access the :term:`Data Point`
+* Separate read and write ServiceCall elements to access the :term:`Data Point`. Either of them can be omitted for a
+  read-only or write-only :term:`Data Point`.
 
     .. code-block:: xml
 
-        <restApiDataPoint>
+        <restApiDataPointConfiguration>
+            <dataType>...</dataType>
             <restApiReadServiceCall>
                 ... Service Call definition for reading ...
             </restApiReadServiceCall>
             <restApiWriteServiceCall>
                 ... Service Call definition for writing ...
-        </restaApiDataPoint>
+            </restApiWriteServiceCall>
+        </restApiDataPointConfiguration>
+
 * Deprecated formulation for a read or write only :term:`Data Point`
 
     .. code-block:: xml
 
-        <restApiDataPoint>
+        <restApiDataPointConfiguration>
+            <dataType>...</dataType>
             <restApiServiceCall>
                 ... ServiceCall definition for either reading or writing  ...
             </restApiServiceCall>
-        </restaApiDataPoint>
+        </restApiDataPointConfiguration>
 
 Example ``<restApiDataPointConfiguration>``:
 
@@ -1158,7 +1548,7 @@ Example:
 The ``<messagingDataPointConfiguration>`` element describes the messages needed to send commands to, or receive data from
 a messaging device.
 
-Example ``<restApiDataPointConfiguration>``:
+Example ``<messagingDataPointConfiguration>``:
 
 .. code-block:: xml
 
@@ -1170,14 +1560,16 @@ Example ``<restApiDataPointConfiguration>``:
                 <topic>command</topic>
                 <template>status_read</template>
 
-                ... optional data mapping from generic to device : one of <responseQuery> or <valueMapping> ...
+                ... optional data mapping from generic to device : one of <templateQuery> or <valueMapping> ...
+
+                ... optional data mapping from device to generic : one of <responseQuery> or <valueMapping> ...
 
             </readCmdMessage>
             <writeCmdMessage>
                 <topic>command</topic>
                 <template>status_update</template>
 
-                ... optional data mapping from generic to device: one of <responseQuery> or <valueMapping> ...
+                ... optional data mapping from generic to device: one of <templateQuery> or <valueMapping> ...
 
             </writeCmdMessage>
             <inMessage>
@@ -1203,12 +1595,16 @@ Example ``<restApiDataPointConfiguration>``:
         JSON_object    a single JSON object
         ============== =====================
 
-* ``<writeCmdMessags>``   : Message definition to write a value to the device.
+* ``<writeCmdMessage>``   : Message definition to write a value to the device.
 * ``<readCmdMessage>``    : Message to trigger the device to send a message with a :term:`Data Point` value. The response message containing the :term:`Data Point` value is then received by the ``<inMessage>`` subscription.
 * ``<inMessage>``         : Message definition to receive a :term:`Data Point` value.
 * ``<topic>`` : The topic to send a message to (``<readCmdMessage>``, ``<writeCmdMessage>``) or subscribe to (``<inMessage>``).
-* ``<template>`` : Defines the message template for the message to be sent (``<readCmdMessage>``, ``<writeCmdMessage>``)
+* ``<template>`` : Defines the message template for the message to be sent (``<readCmdMessage>``, ``<writeCmdMessage>``).
+  The template of a ``<writeCmdMessage>`` must contain the placeholder ``[[value]]``, which is replaced with the value
+  written to the device.
 * ... optional data mapping: Supported by ``<readCmdMessage>``, ``<writeCmdMessage>``. Allows data mapping from the generic to the device specific interface. For a detailed description see the blue boxes below.
+* ``<filter>`` : Optional filter of the ``<inMessage>``. Only messages that pass the filter are accepted. See
+  :ref:`message_filter`.
 * ``<responseQuery>`` : Defines the query to retrieve the :term:`Data Point` value from the incoming message.
 * ``<queryType>`` : The type of the query
 * ``<query>`` : The query expression in the query language as defined by the ``<queryType>``
@@ -1237,13 +1633,13 @@ Example ``<restApiDataPointConfiguration>``:
     .. code-block:: xml
 
         <readCmdMessage>
-            <topic>command</command>
-            <template>{ "operation": "read", "sensorNumber" : [[value]] }
+            <topic>command</topic>
+            <template>{ "operation": "read", "sensorNumber" : [[value]] }</template>
             <templateQuery>
                 <queryType>JMESPathExpression</queryType>
                 <query>sensorId</query>
-            <templateQuery>
-        <readCmdMessage>
+            </templateQuery>
+        </readCmdMessage>
 
 
 .. admonition:: Data mapping with ``<writeCmdMessage>`` using ``<valueMapping>``
@@ -1256,21 +1652,153 @@ Example ``<restApiDataPointConfiguration>``:
 
     .. code-block:: xml
 
-        <readCmdMessage>
-            <topic>command</command>
-            <template>{ "digitalOut": "[[value]]" }
+        <writeCmdMessage>
+            <topic>command</topic>
+            <template>{ "digitalOut": "[[value]]" }</template>
             <valueMapping>
                 <mapping>
-                    <genericValue>true<genericValue>
-                    <deviceValue>on<deviceValue>
+                    <genericValue>true</genericValue>
+                    <deviceValue>on</deviceValue>
                 </mapping>
                 <mapping>
-                    <genericValue>false<genericValue>
-                    <deviceValue>off<deviceValue>
+                    <genericValue>false</genericValue>
+                    <deviceValue>off</deviceValue>
                 </mapping>
-            <templateQuery>
-        <readCmdMessage>
+            </valueMapping>
+        </writeCmdMessage>
 
+
+
+.. _messaging_data_point_patterns:
+
+Messaging Data Point Patterns
+.............................
+
+The generic API supports the following functions for messaging :term:`Data Points`:
+
+* ``getVal(functionalProfile, dataPoint)``: read the current value.
+* ``setVal(functionalProfile, dataPoint, value)``: write a value.
+* ``subscribe(functionalProfile, dataPoint, callback)``: receive values asynchronously.
+
+The communication flows are as follows:
+
+.. code-block:: none
+
+    setVal:
+    [Communicator] -- msg(set value) --> [Broker] -- msg(set value) --> [Device]
+
+    getVal:
+    [Communicator] -- msg(read cmd) ---> [Broker] -- msg(read cmd) ---> [Device]
+    [Communicator] <-- msg(read resp) -- [Broker] <-- msg(read resp) -- [Device]
+
+    subscribe:
+    [Communicator] <-- msg(value) ------ [Broker] <-- msg(value) ------ [Device]
+                   <-- msg(value) ------ [Broker] <-- msg(value) ------
+                   <-- msg(value) ------ [Broker] <-- msg(value) ------
+
+Depending on the device, the following combinations of message elements are possible:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 25 40 35
+
+    * - :term:`Data Point`
+      - Message elements
+      - Supported functions
+    * - Read-only, subscribe only
+      - ``<inMessage>``
+      - ``subscribe()``
+    * - Read-only
+      - ``<readCmdMessage>`` and ``<inMessage>``
+      - ``getVal()``, ``subscribe()``
+    * - Write-only
+      - ``<writeCmdMessage>``
+      - ``setVal()``
+    * - Read-write
+      - ``<readCmdMessage>``, ``<writeCmdMessage>`` and ``<inMessage>``
+      - ``getVal()``, ``setVal()``, ``subscribe()``
+
+A read-only :term:`Data Point` that supports ``subscribe()`` only has no read command. The device publishes the
+values on the topic of the ``<inMessage>``:
+
+.. code-block:: xml
+
+    <messagingDataPointConfiguration>
+        <messagingDataType>
+            <number/>
+        </messagingDataType>
+        <inMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+        </inMessage>
+    </messagingDataPointConfiguration>
+
+A read-write :term:`Data Point` uses all three message elements. The ``<readCmdMessage>`` triggers the device to send
+the value, which is received with the ``<inMessage>``:
+
+.. code-block:: xml
+
+    <messagingDataPointConfiguration>
+        <messagingDataType>
+            <number/>
+        </messagingDataType>
+        <readCmdMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+            <template>{ "command": "read" }</template>
+        </readCmdMessage>
+        <writeCmdMessage>
+            <topic>actuator/analogue/voltage_dc_out1</topic>
+            <template>{ "command": "write", "value": [[value]] }</template>
+        </writeCmdMessage>
+        <inMessage>
+            <topic>sensors/analogue/voltage_dc_in1</topic>
+        </inMessage>
+    </messagingDataPointConfiguration>
+
+
+.. _message_filter:
+
+Message Filter
+..............
+
+If several :term:`Data Points` receive messages on the same topic, the ``<filter>`` element of the ``<inMessage>``
+selects the messages that belong to the :term:`Data Point`. The filter contains one of the following elements:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 30 70
+
+    * - Filter
+      - Description
+    * - ``<plaintextFilter>``
+      - Accepts the message if the payload matches the regular expression in ``<matchesRegex>``.
+    * - ``<jmespathFilter>``
+      - Applies the JMESPath expression in ``<query>`` to the payload, and accepts the message if the result matches
+        the regular expression in ``<matchesRegex>``.
+    * - ``<jsonataFilter>``
+      - Same as ``<jmespathFilter>``, but with a JSONata expression in ``<query>``.
+    * - ``<regexFilter>``
+      - Same as ``<jmespathFilter>``, but with a regular expression in ``<query>``.
+    * - ``<xpapathFilter>``
+      - Same as ``<jmespathFilter>``, but with an XPath expression in ``<query>``. Note: the element name is
+        misspelled in the schema and will be corrected to ``<xpathFilter>`` in the next major version.
+
+Example: accept only messages of the sensor with ID 1, and read the value from the message:
+
+.. code-block:: xml
+
+    <inMessage>
+        <topic>sensors/analogue</topic>
+        <filter>
+            <jmespathFilter>
+                <query>sensorId</query>
+                <matchesRegex>1</matchesRegex>
+            </jmespathFilter>
+        </filter>
+        <responseQuery>
+            <queryType>JMESPathExpression</queryType>
+            <query>value</query>
+        </responseQuery>
+    </inMessage>
 
 
 .. _<dataType>:
@@ -1570,6 +2098,39 @@ The SGrJava commhandler library will then replace `start_timestamp`/`end_timesta
 with the corresponding timestamp values.
 
 
+.. _eid_file_naming:
+
+File Naming Scheme
+------------------
+
+:term:`Product Description Files` (:term:`EID`) should have the following file naming convention:
+
+.. code-block:: none
+
+    SGr_[LevelOfOperation]_[ManufacturerId]_[DeclarationId]_[Manufacturer]_[ProductName]_V[PrimaryVersion].[SecondaryVersion].xml
+
+with:
+
+* ``LevelOfOperation``: the level of operation of the :term:`Product` (see :ref:`level_of_operation`) with 2 digits,
+  a leading ``0`` and without ``m``. For example ``04`` for level 4 or 4m, ``00`` for monitoring only (m).
+* ``ManufacturerId``: identifier of the manufacturer, maintained by the SmartGridready declaration office.
+  Use ``mmmm`` if not yet known.
+* ``DeclarationId``: identifier of the declaration, maintained by the SmartGridready declaration office.
+  Use ``dddd`` if not yet known.
+* ``Manufacturer``: short manufacturer name, if possible one word.
+* ``ProductName``: short product name, if possible one word.
+* ``PrimaryVersion`` / ``SecondaryVersion``: the first two parts of the ``<versionNumber>`` of the :term:`EID`
+  (see :ref:`<deviceInformation>`). They must be the same as in the file name.
+
+If there are several :term:`EID` files for the same :term:`Product` with different interfaces, the interface can
+optionally be added to the file name, e.g. ``RestAPI``, ``MQTT``, ``Modbus``, ``ModbusRTU``, ``ModbusTCP``:
+
+.. code-block:: none
+
+    SGr_[LevelOfOperation]_[ManufacturerId]_[DeclarationId]_[Manufacturer]_[ProductName]_[Interface]_V[PrimaryVersion].[SecondaryVersion].xml
+
+Example: ``SGr_00_mmmm_dddd_Shelly_Pro3EM_RestAPILocalBasicAuth_V1.0.xml``
+
 
 SmartGridready :term:`Product` Library
 --------------------------------------
@@ -1609,12 +2170,6 @@ Available parameters are:
 * level (aliases: levelOfOperation)
 
 
-
-
-Product EI-XML Documentation on GitHub
---------------------------------------
-
-`Product External Interface XML <https://github.com/SmartGridready/SGrSpecifications/blob/master/doc/product.md>`_
 
 
 .. toctree::
